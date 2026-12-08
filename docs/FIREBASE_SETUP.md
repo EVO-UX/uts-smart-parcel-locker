@@ -1,16 +1,19 @@
 # Firebase setup
 
-Selected project: **locker-b67d4**, with the existing web app **WebAppPi**. The owner supplied its web configuration and a service-account credential. Both are configured locally; the private JSON is stored in the ignored `.secrets` directory. Live project access and credential ownership have been verified. No database records have been written yet.
+Selected project: **locker-b67d4**, with web app **WebAppPi**. Supplied web configuration and the verified service-account credential are configured locally; the private JSON remains in the ignored `.secrets` directory. Realtime Database and Email/Password Authentication are enabled. Six locker records and Law's pending student identity are initialized, and the repository security rules are applied and verified.
 
-## Current owner actions
+Verified database URL: `https://locker-b67d4-default-rtdb.asia-southeast1.firebasedatabase.app`.
 
-The live diagnostic found that Realtime Database Management API is disabled and Authentication has no initialized project configuration (`CONFIGURATION_NOT_FOUND`). Google returned HTTP 403 when the supplied service account attempted to enable the database API. A new private key is not needed to resolve this product-activation step.
+## Remaining administrator account step
 
-1. As the project owner, open [Realtime Database](https://console.firebase.google.com/project/locker-b67d4/database), create the database in **Singapore / asia-southeast1**, and choose **locked mode**. Remain on the no-cost plan.
-2. Open [Authentication](https://console.firebase.google.com/project/locker-b67d4/authentication), select **Get started**, and enable the **Email/Password** provider. No Identity Platform upgrade or billing change is required by this dashboard.
-3. Create the administrator user, then provide its email or Firebase Auth UID so its trusted administrator role and allowlist can be configured. Keep its password private.
+The products are ready, but the permanent administrator user has not been created. The live Auth user list is empty after verification cleanup. Temporary verification identities and allowlist entries were removed.
 
-After these owner actions, run from `dashboard/`:
+1. Open [Authentication → Users](https://console.firebase.google.com/project/locker-b67d4/authentication/users), select **Add user**, and create the email/password account to use for the Law administrator. Keep the password private.
+2. Provide that user's email or Firebase Auth UID. Set `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL` locally and run `npm run grant-role -- admin FIREBASE_AUTH_UID` to configure its trusted role and allowlist. Sign in again after granting the role. The visible dashboard username remains **Law**.
+
+## Setup and repeatability
+
+These commands have already run successfully. From `dashboard/`, they can be used to inspect or repeat guarded setup:
 
 ```powershell
 npm run firebase:setup
@@ -19,7 +22,13 @@ npm run firebase:setup -- --apply
 
 The default command checks the live project without changing cloud data. It discovers the existing database URL and fills the ignored local environment file when exactly one instance is available. `--apply` backs up the existing root and security rules under `.secrets/backups`, refuses unrelated root data, applies and verifies the repository rules, and initializes `/state` only if absent. Existing assignments are preserved. It does not activate paid products, create administrator passwords, deploy the website or enable ESP operations. The sanitized result is written to `artifacts/firebase-live-setup.json`.
 
-The actual supplied web configuration does not contain `databaseURL`; this must be discovered after the database is created. Do not guess or publish a database endpoint before that step succeeds. The private credential is intentionally absent from GitHub. Reuse this Firebase project; do not create a duplicate or enable billing.
+The database URL was discovered from the actual instance and written to the local environment. A second `--apply` run returned `stateCreated:false` and `existingStatePreserved:true`, confirming existing records are retained. ESP commissioning stays disabled. Reuse this project and database; no billing upgrade or website deployment was performed.
+
+## Live verification
+
+`npm run verify:live -- http://127.0.0.1:3000` passed 23 checks against live Firebase and a temporary local production server. It verifies rules, public/private access, live token exchange and verification, role/allowlist enforcement, backend access, and rejection of commands while ESP commissioning is disabled. It creates an email-free temporary verification identity, then deletes it and its allowlist entry in cleanup. Tokens and private values are never written to the report.
+
+This verification command is for the initial uncommissioned setup state, before hardware assignments are imported. It is not a routine monitor for an active physical locker. It does not establish that the permanent Law email/password login works; that awaits the account step above. Desktop and mobile Chrome checks also confirmed the live student page shows Cloud connected, six slots and the initial-synchronization notice, with lookup disabled while real hardware assignment is unknown.
 
 The supplied Terraform resource identifies the web app, but does not include its runtime `firebaseConfig`. In [Project settings → General](https://console.firebase.google.com/project/locker-b67d4/settings/general), select WebAppPi and copy the SDK configuration object. The application needs `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId`. Obtain the exact database URL from Realtime Database if it is absent from that object. Firebase web configuration is public project metadata, not a service-account private key. [Firebase web setup](https://firebase.google.com/docs/web/setup).
 
@@ -27,11 +36,11 @@ For private backend access, save the service-account JSON locally at `D:\Embedde
 
 The ready-to-review data structure is in `firebase/seed/initial-state.json`. It contains the `/state` contents, not a whole-database replacement. Prefer `npm run bootstrap` after account configuration: it preserves an existing `/state`. Empty collections in the JSON are normal; Realtime Database removes empty objects until the first record is written. Lookup remains disabled until confirmed initial assignments have been imported or synchronized.
 
-## Owner configuration
+## Configuration on another workstation
 
-1. Open [Firebase Console](https://console.firebase.google.com/) and select the existing project, or create a project on Spark without attaching billing.
-2. Register a web app. Copy its API key, auth domain, project ID, database URL and app ID into `dashboard/.env.local`, using `.env.example` as the template.
-3. Create a Realtime Database in a suitable region in locked mode. Use its exact HTTPS database URL.
+1. Open [Firebase Console](https://console.firebase.google.com/) and select the existing locker-b67d4 project.
+2. Use the existing WebAppPi app. Copy its API key, auth domain, project ID, database URL and app ID into `dashboard/.env.local`, using `.env.example` as the template. Preserve a configured local environment file.
+3. Use the existing Singapore database URL listed above.
 4. Enable Authentication → Email/Password. Create a dedicated administrator email account with a strong password. The old `1234` and `admin / Admin123!` credentials are not supported.
 5. Put that email in `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL`. The login screen uses the visible username `Law`. This email is a public app identifier, not a secret.
 6. Create a dedicated server service account with the necessary Authentication administration and Realtime Database access. Store its project ID, client email and private key in the server-only environment variables. Do not upload its JSON or key to GitHub or chat.

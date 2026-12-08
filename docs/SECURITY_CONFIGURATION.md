@@ -33,4 +33,4 @@ Door animation and servo target indicate commanded position. There is no indepen
 
 ## Tests and outstanding work
 
-See `INTEGRATION_TEST_REPORT.md` for actual software results. Live Firebase authorization, real credentials, firmware integration, physical safety and Vercel production behavior remain unverified until the owner setup and later phase. Never infer these from passing local tests.
+See `INTEGRATION_TEST_REPORT.md` for actual results. Live Firebase rules, signed-token authentication, role/allowlist enforcement and the local backend passed 23 checks with a temporary identity; its account and allowlist entry were removed. Permanent Law email/password login still awaits the chosen account. Firmware integration, physical safety and Vercel production behavior remain unverified and deferred. Do not infer hardware or deployed-site behavior from software checks.

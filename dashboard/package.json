@@ -14,6 +14,7 @@
     "bootstrap": "tsx scripts/bootstrap.ts",
     "export-seed": "tsx scripts/export-seed.ts",
     "firebase:setup": "tsx scripts/setup-cloud.ts",
+    "verify:live": "tsx scripts/verify-live.ts",
     "import-identity": "tsx scripts/import-identity.ts",
     "import-hardware-state": "tsx scripts/import-hardware-state.ts",
     "grant-role": "tsx scripts/grant-role.ts"

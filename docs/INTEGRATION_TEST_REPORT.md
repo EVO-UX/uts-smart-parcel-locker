@@ -1,6 +1,6 @@
 # Integration test report
 
-Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, backend logic and isolated Firebase emulators. Deployment and physical ESP32 integration are deferred by the user.
+Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, backend logic, isolated Firebase emulators and live Firebase setup/access verification. Website deployment and physical ESP32 integration remain deferred.
 
 ## Executed software checks
 
@@ -10,6 +10,9 @@ Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, back
 | ESLint | Passed, no diagnostics | `npm run lint` |
 | Domain/state/initialization tests | 27 passed, 0 failed | `dashboard/tests/domain.test.ts`, `dashboard/tests/initial-data.test.ts` |
 | Database rules | Passed against local RTDB emulator | `dashboard/tests/rules.integration.ts` |
+| Live Firebase rules/auth/backend | 23 passed; temporary verification user and allowlist entry removed | `npm run verify:live -- http://127.0.0.1:3000`; sanitized `artifacts/firebase-live-verification.json` |
+| Live student dashboard | Desktop/mobile Chrome passed: cloud connected, six slots, unknown hardware state and disabled lookup pending initial synchronization | `artifacts/live-student-desktop.png`, `artifacts/live-student-mobile.png` |
+| Non-overwriting live setup | Second apply preserved all existing state (`stateCreated:false`, `existingStatePreserved:true`) | `artifacts/firebase-live-setup.json` |
 | Desktop/mobile browser and API tests | 10 passed across Chrome desktop and iPhone-sized Chromium viewports | `dashboard/tests/browser/dashboard.spec.ts` |
 | Production build | Passed, all pages and API routes compiled | `npm run build`, Next.js 16.5.1 |
 | Production startup smoke | Passed: setup message, six slots, disabled unconfigured search, deferred ESP health, HTTP 401 for anonymous command, login page | Chrome against temporary `npm start` server; `artifacts/production-unconfigured.png` |
@@ -32,8 +35,8 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 | Area | Status and reason |
 | --- | --- |
 | Live Firebase project | Active locker-b67d4 / project number 705346431944 verified with supplied service credential; web configuration stored locally |
-| Live product readiness | Database management API disabled; service-account API activation attempt denied HTTP 403; Authentication config missing HTTP 404. No live database data or rules changed |
-| Real administrator account | Authentication activation and chosen administrator email/UID pending; only temporary emulator accounts tested |
+| Live product readiness | Database Management API and Email/Password Authentication enabled; Singapore instance discovered; six records initialized; live rules verified |
+| Real administrator account | Permanent user/email still pending. Live custom-token authentication and backend roles passed with a temporary identity, now deleted; permanent email/password login remains unverified |
 | Real student identity/RFID | Full name and ID supplied in document; exact firmware spelling and UID unverified |
 | Real current parcel assignment | Unknown; bootstrap does not fabricate occupancy or restore the initial demo parcel |
 | Firmware compilation/upload | Not run: no firmware or board configuration supplied |
@@ -78,17 +81,17 @@ The matrix below maps each requested case to the implementation-phase evidence. 
 | TC24 | Live mode contains no simulated sensor controls. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
 | TC25 | Authorized administrator can log in. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
 | TC26 | Incorrect password is rejected. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
-| TC27 | Unauthenticated users cannot access privileged operations. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
-| TC28 | Public users cannot write Firebase locker records. | Default-deny rules and protected role checks reject unauthorized access. | PASS — rules/API tests; live pending |
-| TC29 | Public users cannot read protected RFID credentials. | Default-deny rules and protected role checks reject unauthorized access. | PASS — rules/API tests; live pending |
+| TC27 | Unauthenticated users cannot access privileged operations. | Unauthenticated backend requests were denied on the live local production server. | PASS — live backend |
+| TC28 | Public users cannot write Firebase locker records. | Live rules matched the repository and rejected anonymous writes; client command writes were denied. | PASS — live rules |
+| TC29 | Public users cannot read protected RFID credentials. | Live protected RFID reads were denied to public and temporary administrator clients. | PASS — live rules |
 | TC30 | Students cannot create administrator commands. | Default-deny rules and protected role checks reject unauthorized access. | PASS — rules/API tests; live pending |
-| TC31 | Administrator authorization is checked server-side. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
+| TC31 | Administrator authorization is checked server-side. | Live token, administrator claim and allowlist checks passed; removing allowlist immediately denied access. | PASS — live backend |
 | TC32 | Device permissions are restricted. | Default-deny rules and protected role checks reject unauthorized access. | PASS — rules/API tests; live pending |
 | TC33 | Duplicate commands are rejected or processed idempotently. | Requests are idempotent, expiring, and restricted to locker 1. | PASS — domain tests |
 | TC34 | Expired commands cannot open the locker. | Requests are idempotent, expiring, and restricted to locker 1. | PASS — domain tests |
 | TC35 | Unsupported locker IDs are rejected. | Requests are idempotent, expiring, and restricted to locker 1. | PASS — domain tests |
 | TC36 | Secrets are not exposed in frontend code. | Blank environment template, server-only Admin SDK, ignored secret files; repository scan. | PASS — source review |
-| TC37 | Firebase database connects successfully. | Verified with local Firebase Auth/RTDB and/or freshness/idempotency tests. | PASS — emulator/domain; live pending |
+| TC37 | Firebase database connects successfully. | Live Singapore database initialized; desktop/mobile student pages connected successfully. | PASS — live Firebase |
 | TC38 | Actual student record is synchronized. | Actual hardware identity/state or separate physical devices are unavailable. | DEFERRED — owner/ESP phase |
 | TC39 | Actual locker occupancy is synchronized. | Actual hardware identity/state or separate physical devices are unavailable. | DEFERRED — owner/ESP phase |
 | TC40 | User Dashboard receives real-time updates. | Verified with local Firebase Auth/RTDB and/or freshness/idempotency tests. | PASS — emulator/domain; live pending |
