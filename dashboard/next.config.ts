@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // Bundle the Admin SDK's ESM dependency chain for serverless runtimes
+  // that disable Node's require(ESM) interoperability.
+  transpilePackages: ['firebase-admin', 'jwks-rsa', 'jose'],
   async headers() {
     return [
       {

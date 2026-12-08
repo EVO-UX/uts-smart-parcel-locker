@@ -561,7 +561,16 @@ export function AdminDashboard({ tab }: { tab: string }) {
                       ).length,
                     )}
                   />
-                  <Detail label="Hosting" value="Deployment deferred" />
+                  <Detail
+                    label="Hosting"
+                    value={
+                      process.env.NEXT_PUBLIC_VERCEL_ENV === 'production'
+                        ? 'Vercel production'
+                        : process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
+                          ? 'Vercel preview'
+                          : 'Local development'
+                    }
+                  />
                   <Detail label="Device HTTPS port" value="443 (reserved)" />
                   <Detail label="Local website port" value="3000" />
                   <Detail label="USB COM port" value="Unassigned; later firmware phase" />

@@ -2,7 +2,7 @@
 
 The dashboard is a Next.js and TypeScript application based on the supplied `arctic_locker_v9.html`. It contains student parcel lookup and authenticated administrator locker, student, history and settings screens. The original HTML and project requirements are preserved unchanged.
 
-**Current phase:** dashboard implementation, live Firebase setup and the permanent Lai administrator account are configured and verified. Website deployment and connection to the physical ESP32 remain deferred at the user's request. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed.
+**Current phase:** dashboard implementation, live Firebase setup and the permanent Lai administrator account are configured and verified. The website is deployed at https://uts-smart-parcel-locker.vercel.app. Connection to the physical ESP32 remains deferred. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed.
 
 Firebase project: `locker-b67d4`; web app: `WebAppPi`; database: `locker-b67d4-default-rtdb` in Singapore. Live security rules and six locker records are initialized and verified. All 23 live access/backend checks and 14 permanent-administrator desktop/mobile checks passed. Administrator username: **Lai**; use the password configured in Firebase. Supplied web configuration, administrator email mapping and private backend credential remain local. See [Firebase setup and account administration](docs/FIREBASE_SETUP.md). The private source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
 
@@ -61,7 +61,7 @@ The ESP32 will retain responsibility for RFID verification, smooth servo movemen
 - [Firebase setup](docs/FIREBASE_SETUP.md): configure the cloud, create the administrator and import the confirmed card identity.
 - [Device communication](docs/DEVICE_COMMUNICATION.md): reserved API endpoints, authentication, event contract and ports.
 - [ESP phase handoff](docs/ESP_PHASE_HANDOFF.md): hardware work intentionally left for the later phase.
-- [Deployment](docs/VERCEL_DEPLOYMENT.md): Vercel preparation and verification; no deployment performed.
+- [Deployment](docs/VERCEL_DEPLOYMENT.md): live Vercel settings, verification and CLI redeployment; GitHub automatic deployment connection remains pending.
 - [Schema](docs/FIREBASE_DATABASE_SCHEMA.md), [security](docs/SECURITY_CONFIGURATION.md), [implementation audit](docs/DASHBOARD_IMPLEMENTATION_AUDIT.md), [test report](docs/INTEGRATION_TEST_REPORT.md).
 
 ## Local integration tests

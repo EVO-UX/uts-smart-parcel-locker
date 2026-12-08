@@ -1,6 +1,6 @@
 # Integration test report
 
-Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, backend logic, isolated Firebase emulators and live Firebase setup/access verification. Website deployment and physical ESP32 integration remain deferred.
+Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, backend logic, isolated Firebase emulators, live Firebase setup/access verification and Vercel production deployment. Physical ESP32 integration remains deferred.
 
 ## Executed software checks
 
@@ -18,6 +18,9 @@ Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, back
 | Non-overwriting live setup | Second apply preserved all existing state (`stateCreated:false`, `existingStatePreserved:true`) | `artifacts/firebase-live-setup.json` |
 | Desktop/mobile browser and API tests | 10 passed across Chrome desktop and iPhone-sized Chromium viewports | `dashboard/tests/browser/dashboard.spec.ts` |
 | Production build | Passed, all pages and API routes compiled | `npm run build`, Next.js 16.5.1 |
+| Vercel production public checks | 9 passed: HTTPS, health, anonymous API denial, private-file exclusions and desktop/mobile live Firebase views | `artifacts/vercel-production-public-verification.json` |
+| Vercel production administrator checks | 14 passed: Lai login, protected directory/history/settings, reload persistence, logout/guards and signed command rejection while ESP is deferred, on desktop/mobile | `artifacts/vercel-production-admin-verification.json` |
+| Vercel module compatibility | Reproduced Admin SDK import failure with native `--no-experimental-require-module`; bundled build returned expected HTTP 401, and hosted authenticated APIs passed | `next.config.ts` bundles Admin SDK dependency chain without downgrading packages |
 | Production startup smoke | Passed: setup message, six slots, disabled unconfigured search, deferred ESP health, HTTP 401 for anonymous command, login page | Chrome against temporary `npm start` server; `artifacts/production-unconfigured.png` |
 | Production dependency audit | 0 reported vulnerabilities | `npm audit --omit=dev` |
 | Complete dependency audit | 13 moderate findings in Firebase CLI development dependencies; no high/critical findings after patched archive override | `npm audit`; no unsafe major-version forced downgrade applied |
@@ -44,8 +47,8 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 | Real current parcel assignment | Unknown; bootstrap does not fabricate occupancy or restore the initial demo parcel |
 | Firmware compilation/upload | Not run: no firmware or board configuration supplied |
 | Physical hardware tests | Deferred: no physical connection made |
-| Vercel/HTTPS deployment | Deferred by user; no production URL exists |
-| Physical smartphone / independent cloud operation | Deferred until deployment and ESP integration |
+| Vercel/HTTPS deployment | Live at https://uts-smart-parcel-locker.vercel.app; public and administrator hosted checks passed |
+| Physical smartphone / independent cloud operation | Mobile browser viewports passed; physical phone and computer-off ESP operation still require later testing |
 | GitHub source repository | Confirmed EVO-UX destination; private repository https://github.com/EVO-UX/uts-smart-parcel-locker |
 
 ## Evidence and reproducibility
@@ -139,12 +142,12 @@ The matrix below maps each requested case to the implementation-phase evidence. 
 | TC79 | Reconnection does not replay old opening commands. | No ESP32 connection or firmware test performed. | DEFERRED — physical phase |
 | TC80 | Completed transaction remains consistent after reboot. | No ESP32 connection or firmware test performed. | DEFERRED — physical phase |
 | TC81 | Production website builds successfully. | Production Next.js build completed. | PASS — npm run build |
-| TC82 | Website is deployed to Vercel. | No production deployment performed. | DEFERRED — deployment phase |
-| TC83 | Production website uses HTTPS. | No production deployment performed. | DEFERRED — deployment phase |
-| TC84 | Production Firebase authentication works. | No production deployment performed. | DEFERRED — deployment phase |
-| TC85 | Production database connection works. | No production deployment performed. | DEFERRED — deployment phase |
-| TC86 | Production administrator commands work. | No production deployment performed. | DEFERRED — deployment phase |
-| TC87 | ESP32 communicates independently of the development computer. | No production deployment performed. | DEFERRED — deployment phase |
-| TC88 | Website remains accessible when the development computer is switched off. | No production deployment performed. | DEFERRED — deployment phase |
+| TC82 | Website is deployed to Vercel. | Production deployment READY at uts-smart-parcel-locker.vercel.app. | PASS — hosted deployment |
+| TC83 | Production website uses HTTPS. | Public pages and API verified over HTTPS. | PASS — hosted HTTP checks |
+| TC84 | Production Firebase authentication works. | Lai login, signed server session, persistence and logout passed on desktop/mobile. | PASS — hosted Auth/API/browser |
+| TC85 | Production database connection works. | Student view reports cloud connected; protected directory reads actual live student record. | PASS — hosted Firebase/browser |
+| TC86 | Production administrator commands work. | Authenticated command API returned expected HTTP 503 commissioning denial; physical commands remain disabled. | PARTIAL — hosted safety gate passed; execution deferred |
+| TC87 | ESP32 communicates independently of the development computer. | Website deployed; ESP firmware connection not performed. | DEFERRED — ESP phase |
+| TC88 | Website remains accessible when the development computer is switched off. | Hosted access passed independently of localhost; actual computer-off test not performed. | PARTIAL — cloud hosting verified; shutdown test pending |
 | TC89 | Student Dashboard works on a smartphone. | Mobile Chromium viewport passed; physical phone not tested. | PARTIAL — browser suite |
 | TC90 | Complete deposit–collection–redeposit cycle works. | Emulator cycle passed; actual physical cycle awaits hardware. | DEFERRED — physical verification |

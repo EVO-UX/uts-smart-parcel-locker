@@ -25,7 +25,7 @@ npm run firebase:setup -- --apply
 
 The default command checks the live project without changing cloud data. It discovers the existing database URL and fills the ignored local environment file when exactly one instance is available. `--apply` backs up the existing root and security rules under `.secrets/backups`, refuses unrelated root data, applies and verifies the repository rules, and initializes `/state` only if absent. Existing assignments are preserved. It does not activate paid products, create administrator passwords, deploy the website or enable ESP operations. The sanitized result is written to `artifacts/firebase-live-setup.json`.
 
-The database URL was discovered from the actual instance and written to the local environment. A second `--apply` run returned `stateCreated:false` and `existingStatePreserved:true`, confirming existing records are retained. ESP commissioning stays disabled. Reuse this project and database; no billing upgrade or website deployment was performed.
+The database URL was discovered from the actual instance and written to the local environment. A second `--apply` run returned `stateCreated:false` and `existingStatePreserved:true`, confirming existing records are retained. ESP commissioning stays disabled. The website is now deployed on Vercel using this same project and database; no billing upgrade was performed. See `VERCEL_DEPLOYMENT.md`.
 
 ## Live verification
 

@@ -1,6 +1,6 @@
 # ESP32 phase handoff
 
-The user requested dashboard work now, with deployment and the ESP connection left for the final phase.
+The dashboard is deployed at https://uts-smart-parcel-locker.vercel.app. The ESP connection remains reserved for the final phase, with both commissioning gates disabled. Device APIs use HTTPS TCP port 443 at this hostname.
 
 Prepared: protected HTTPS endpoints, strict request validators, command lifecycle, completion-event processing, telemetry display, freshness checks, student-cache synchronization and default-disabled commissioning gates. The reserved remote port is **443**. Local website development uses **3000**. The USB COM port is intentionally unassigned.
 

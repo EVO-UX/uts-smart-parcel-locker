@@ -7,7 +7,7 @@
 | Link | Port | Current state |
 | --- | --- | --- |
 | Browser → local Next.js | TCP 3000 | Local development only |
-| Browser/ESP32 → deployed HTTPS API | TCP 443 | Reserved for later deployment/integration |
+| Browser/ESP32 → deployed HTTPS API | TCP 443 | Browser live at `uts-smart-parcel-locker.vercel.app`; ESP connection deferred |
 | Firebase Auth emulator | TCP 9099 on loopback | Tests only |
 | Realtime Database emulator | TCP 9000 on loopback | Tests only |
 | ESP32 USB serial | Existing COM port, not assigned here | Later firmware upload/debugging |
