@@ -1,0 +1,49 @@
+{
+  "name": "uts-smart-parcel-locker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "tsx --test tests/*.test.ts",
+    "test:rules": "tsx --test tests/rules.integration.ts",
+    "test:e2e": "playwright test",
+    "bootstrap": "tsx scripts/bootstrap.ts",
+    "import-identity": "tsx scripts/import-identity.ts",
+    "import-hardware-state": "tsx scripts/import-hardware-state.ts",
+    "grant-role": "tsx scripts/grant-role.ts"
+  },
+  "dependencies": {
+    "firebase": "13.4.0",
+    "firebase-admin": "14.5.1",
+    "next": "16.5.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.5.1",
+    "firebase-tools": "^15.38.1",
+    "node": "^24.23.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "tar": "8.1.5"
+  }
+}

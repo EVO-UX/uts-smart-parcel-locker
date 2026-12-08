@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false, ".write": false,
+    "state": {
+      "public": {".read": true},
+      "private": {
+        "lockers": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true"},
+        "students": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true"},
+        "device": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true"},
+        "commands": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true", ".indexOn":["createdAt"]},
+        "activityLogs": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true", ".indexOn":["at"]},
+        "collectionHistory": {".read": "auth != null && auth.token.admin === true && root.child('access/admins').child(auth.uid).val() === true", ".indexOn":["at"]}
+      }
+    }
+  }
+}
