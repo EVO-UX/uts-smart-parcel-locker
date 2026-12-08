@@ -53,6 +53,6 @@ Reserved interfaces: `/api/device/commands`, `/acknowledge`, `/telemetry`, `/eve
 
 ## Remaining items
 
-Live Firebase owner configuration, service-account setup and administrator account provisioning cannot be completed without the owner's project. Exact student UID/name and current parcel state require the existing firmware. GitHub upload requires confirming the student-account destination. Vercel deployment, actual ESP integration, firmware compilation/upload and physical tests are intentionally deferred. Local emulator tests do not establish live cloud or hardware operation.
+The owner has identified Firebase project locker-b67d4 and web app WebAppPi, and confirmed GitHub account EVO-UX. A private source repository is created at https://github.com/EVO-UX/uts-smart-parcel-locker. Project alias, local credential-file support and an exportable initial data structure are prepared. Live initialization and administrator provisioning still require the web configuration and private backend access; no live data was changed. Exact student UID/name and current parcel state require the existing firmware. Vercel deployment, actual ESP integration, firmware compilation/upload and physical tests remain deferred. Local emulator tests do not establish live cloud or hardware operation.
 
 See the test report for executed checks and the setup/communication/deployment guides for the concrete remaining actions.

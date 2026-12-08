@@ -19,5 +19,6 @@ artifacts/
 *.tsbuildinfo
 artifacts-*.json
 .tools/
+.secrets/
 dashboard/identity-import.json
 dashboard/hardware-state-import.json

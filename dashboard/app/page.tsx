@@ -10,6 +10,7 @@ export default function StudentDashboard() {
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const lookupReady = status === 'ready' && data.initialized;
   const results = searchParcels(data, searched);
   const total = results.reduce((n, p) => n + p.quantity, 0);
   const groups = Array.from(new Set(results.map((x) => x.lookupId))).map((id) => ({
@@ -19,7 +20,7 @@ export default function StudentDashboard() {
   }));
   function search(e: FormEvent) {
     e.preventDefault();
-    if (status !== 'ready' || !query.trim()) return;
+    if (!lookupReady || !query.trim()) return;
     setSearched(query.trim());
     dialog.current?.showModal();
   }
@@ -52,7 +53,7 @@ export default function StudentDashboard() {
                 required
                 maxLength={100}
               />
-              <button disabled={status !== 'ready'} aria-label="Search parcels">
+              <button disabled={!lookupReady} aria-label="Search parcels">
                 <svg
                   width="24"
                   height="24"
@@ -95,6 +96,14 @@ export default function StudentDashboard() {
             </div>
           )}
           {status === 'loading' && <div className="notice">Connecting to parcel information…</div>}
+          {status === 'ready' && !data.initialized && (
+            <div className="notice info">
+              <b>Parcel records are awaiting initial synchronization.</b>
+              <span>
+                Lookup will be available after the existing locker assignment has been confirmed.
+              </span>
+            </div>
+          )}
           {status === 'error' && (
             <div className="notice error">
               <b>Parcel information is temporarily unavailable.</b>
@@ -183,11 +192,13 @@ export default function StudentDashboard() {
           <h2 id="result-title">
             {status !== 'ready'
               ? 'Connection unavailable'
-              : results.length
-                ? 'Parcel found'
-                : 'No parcel found'}
+              : !data.initialized
+                ? 'Parcel information pending'
+                : results.length
+                  ? 'Parcel found'
+                  : 'No parcel found'}
           </h2>
-          {status !== 'ready' ? (
+          {!lookupReady ? (
             <p>We cannot verify parcel availability. Please reconnect and search again.</p>
           ) : results.length ? (
             <>

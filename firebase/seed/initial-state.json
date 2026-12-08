@@ -1,0 +1,192 @@
+{
+  "public": {
+    "initialized": false,
+    "updatedAt": null,
+    "lastHeartbeatAt": null,
+    "lockers": {
+      "locker_01": {
+        "id": 1,
+        "physical": true,
+        "occupancy": "UNKNOWN",
+        "operation": "AWAITING_DEVICE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      },
+      "locker_02": {
+        "id": 2,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      },
+      "locker_03": {
+        "id": 3,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      },
+      "locker_04": {
+        "id": 4,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      },
+      "locker_05": {
+        "id": 5,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      },
+      "locker_06": {
+        "id": 6,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelDetected": null,
+        "telemetryAt": null
+      }
+    },
+    "parcels": {}
+  },
+  "private": {
+    "initialized": false,
+    "integrationEnabled": false,
+    "lockers": {
+      "locker_01": {
+        "id": 1,
+        "physical": true,
+        "occupancy": "UNKNOWN",
+        "operation": "AWAITING_DEVICE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      },
+      "locker_02": {
+        "id": 2,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      },
+      "locker_03": {
+        "id": 3,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      },
+      "locker_04": {
+        "id": 4,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      },
+      "locker_05": {
+        "id": 5,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      },
+      "locker_06": {
+        "id": 6,
+        "physical": false,
+        "occupancy": "UNAVAILABLE",
+        "operation": "UNAVAILABLE",
+        "door": "UNKNOWN",
+        "parcelCount": 0,
+        "busy": false,
+        "recoveryRequired": false,
+        "distanceCm": null,
+        "distanceValid": false,
+        "telemetryAt": null,
+        "servoTargetAngle": null,
+        "confirmationElapsedMs": 0
+      }
+    },
+    "students": {
+      "Bcs24020044": {
+        "studentId": "Bcs24020044",
+        "lookupId": "98422070-f452-46ab-bb2a-eb7423e4598e",
+        "fullName": "Law Chee Yew",
+        "registrationStatus": "PENDING_DEVICE_SYNC",
+        "cardMask": "Awaiting confirmed RFID UID",
+        "createdAt": 1796720394500,
+        "version": 1
+      }
+    },
+    "rfid": {},
+    "device": {
+      "id": "uts-locker-esp32-01",
+      "lastHeartbeatAt": null,
+      "lastSyncAt": null,
+      "recoveryRequired": false,
+      "lastSequence": 0
+    },
+    "commands": {},
+    "parcels": {},
+    "activityLogs": {
+      "bootstrap": {
+        "id": "bootstrap",
+        "at": 1796720394500,
+        "actor": "SETUP",
+        "type": "CLOUD_INITIALIZED",
+        "detail": "Six slots initialized. No hardware identity, telemetry, or parcel assignment imported."
+      }
+    },
+    "collectionHistory": {},
+    "processedEvents": {}
+  }
+}

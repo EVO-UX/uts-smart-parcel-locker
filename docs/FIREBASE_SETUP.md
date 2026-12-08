@@ -1,6 +1,12 @@
 # Firebase setup
 
-Status: implementation prepared; no live Firebase project has been configured or modified in this session. The owner must supply the existing project or create one in their own account. Do not enable billing, paid services or duplicate projects.
+Selected project: **locker-b67d4**, with the existing web app **WebAppPi**, as supplied by the owner. `.firebaserc` and the local environment template target this project. No live database has been initialized yet: Firebase CLI has no authorized account, and web/backend configuration is still pending. Reuse this project; do not create a duplicate or enable billing.
+
+The supplied Terraform resource identifies the web app, but does not include its runtime `firebaseConfig`. In [Project settings → General](https://console.firebase.google.com/project/locker-b67d4/settings/general), select WebAppPi and copy the SDK configuration object. The application needs `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId`. Obtain the exact database URL from Realtime Database if it is absent from that object. Firebase web configuration is public project metadata, not a service-account private key. [Firebase web setup](https://firebase.google.com/docs/web/setup).
+
+For private backend access, save the service-account JSON locally at `D:\Embedded System\.secrets\firebase-admin.json`. The entire `.secrets` directory is excluded from Git. Set `GOOGLE_APPLICATION_CREDENTIALS` to that path in `.env.local`, or use the existing server-only client-email/private-key environment values. Do not paste the JSON into chat or commit it to GitHub. [Firebase Admin setup](https://firebase.google.com/docs/admin/setup).
+
+The ready-to-review data structure is in `firebase/seed/initial-state.json`. It contains the `/state` contents, not a whole-database replacement. Prefer `npm run bootstrap` after account configuration: it preserves an existing `/state`. Empty collections in the JSON are normal; Realtime Database removes empty objects until the first record is written. Lookup remains disabled until confirmed initial assignments have been imported or synchronized.
 
 ## Owner configuration
 

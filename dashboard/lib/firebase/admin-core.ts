@@ -1,4 +1,4 @@
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 export function firebaseAdmin() {
@@ -9,6 +9,11 @@ export function firebaseAdmin() {
     process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.FIREBASE_DATABASE_EMULATOR_HOST,
   );
   if (process.env.VERCEL && emulator) throw new Error('EMULATORS_FORBIDDEN_ON_VERCEL');
+  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
+  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+  const localCredentialPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (!emulator && !(clientEmail && privateKey) && !localCredentialPath)
+    throw new Error('BACKEND_NOT_CONFIGURED');
   const app =
     getApps()[0] ??
     initializeApp({
@@ -16,11 +21,10 @@ export function firebaseAdmin() {
       databaseURL,
       ...(!emulator
         ? {
-            credential: cert({
-              projectId,
-              clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
-              privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-            }),
+            credential:
+              clientEmail && privateKey
+                ? cert({ projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') })
+                : applicationDefault(),
           }
         : {}),
     });

@@ -229,6 +229,11 @@ test('Student lookup, real-time updates, six lockers and public privacy', async 
   await expect(page.getByRole('button', { name: 'Search parcels' })).toBeDisabled();
   await page.context().setOffline(false);
   await expect(page.getByText('Cloud connected', { exact: true })).toBeVisible();
+  await firebaseAdmin().database.ref('state/public/initialized').set(false);
+  await expect(
+    page.getByText('Parcel records are awaiting initial synchronization.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search parcels' })).toBeDisabled();
 });
 test('Authentication guards, password toggle and invalid login', async ({ page, request }) => {
   await page.goto('/admin/students');

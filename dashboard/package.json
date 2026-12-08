@@ -12,6 +12,7 @@
     "test:rules": "tsx --test tests/rules.integration.ts",
     "test:e2e": "playwright test",
     "bootstrap": "tsx scripts/bootstrap.ts",
+    "export-seed": "tsx scripts/export-seed.ts",
     "import-identity": "tsx scripts/import-identity.ts",
     "import-hardware-state": "tsx scripts/import-hardware-state.ts",
     "grant-role": "tsx scripts/grant-role.ts"

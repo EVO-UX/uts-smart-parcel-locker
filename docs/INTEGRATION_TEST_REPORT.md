@@ -8,7 +8,7 @@ Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, back
 | --- | --- | --- |
 | TypeScript | Passed, no diagnostics | `npm run typecheck` |
 | ESLint | Passed, no diagnostics | `npm run lint` |
-| Domain/state tests | 26 passed, 0 failed | `dashboard/tests/domain.test.ts` |
+| Domain/state/initialization tests | 27 passed, 0 failed | `dashboard/tests/domain.test.ts`, `dashboard/tests/initial-data.test.ts` |
 | Database rules | Passed against local RTDB emulator | `dashboard/tests/rules.integration.ts` |
 | Desktop/mobile browser and API tests | 10 passed across Chrome desktop and iPhone-sized Chromium viewports | `dashboard/tests/browser/dashboard.spec.ts` |
 | Production build | Passed, all pages and API routes compiled | `npm run build`, Next.js 16.5.1 |
@@ -31,7 +31,7 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 
 | Area | Status and reason |
 | --- | --- |
-| Live Firebase project | Blocked on owner project/configuration; no live project was created or changed |
+| Live Firebase project | Owner identified locker-b67d4 / WebAppPi; runtime configuration and authenticated backend access pending; no live data changed |
 | Real administrator account | Owner setup pending; only temporary emulator accounts tested |
 | Real student identity/RFID | Full name and ID supplied in document; exact firmware spelling and UID unverified |
 | Real current parcel assignment | Unknown; bootstrap does not fabricate occupancy or restore the initial demo parcel |
@@ -39,7 +39,7 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 | Physical hardware tests | Deferred: no physical connection made |
 | Vercel/HTTPS deployment | Deferred by user; no production URL exists |
 | Physical smartphone / independent cloud operation | Deferred until deployment and ESP integration |
-| GitHub upload | Pending confirmation of the student-account destination; local repository prepared |
+| GitHub source repository | Confirmed EVO-UX destination; private repository https://github.com/EVO-UX/uts-smart-parcel-locker |
 
 ## Evidence and reproducibility
 

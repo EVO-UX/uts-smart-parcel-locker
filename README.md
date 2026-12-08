@@ -4,6 +4,8 @@ The dashboard is a Next.js and TypeScript application based on the supplied `arc
 
 **Current phase:** implement and test the dashboard. Website deployment and connection to the physical ESP32 remain deferred at the user's request. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed. Live Firebase setup requires the owner's project configuration.
 
+Firebase project: `locker-b67d4`; existing web app: `WebAppPi`. The project alias, environment template and initial database structure are prepared. Live initialization awaits the web configuration and private backend access. The private GitHub source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
+
 ## Run locally
 
 Use Node.js **24.12 or later in the 24.x line**. A project-local Node 24 runtime is also installed with development dependencies for this Windows workspace.
@@ -48,6 +50,7 @@ The ESP32 will retain responsibility for RFID verification, smooth servo movemen
 | --- | --- |
 | `dashboard/` | Next.js app, backend routes, validation and tests |
 | `firebase/database.rules.json` | Default-deny rules; public read projection; selected admin reads |
+| `firebase/seed/initial-state.json` | Reviewable initial `/state` structure; use guarded bootstrap to initialize |
 | `firebase.json` | Rules and local Auth/Realtime Database emulator ports |
 | `docs/` | Setup, schema, communication contract, audit and test report |
 | `arctic_locker_v9.html` | Unchanged visual reference |
