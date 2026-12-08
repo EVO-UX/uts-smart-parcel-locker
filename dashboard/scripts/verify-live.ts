@@ -27,7 +27,8 @@ async function main() {
     checks: [] as { check: string; passed: boolean }[],
     temporaryIdentityRemoved: false,
     hardwareOperationsAttempted: false,
-    permanentAdministratorPasswordLogin: 'Pending owner account',
+    permanentAdministratorPasswordLogin:
+      'Not covered by this custom-token check; verify through the dashboard',
     failure: null as { stage: string; code: string } | null,
   };
   const check = (name: string, condition: boolean) => {

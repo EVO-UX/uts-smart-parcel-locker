@@ -2,9 +2,9 @@
 
 The dashboard is a Next.js and TypeScript application based on the supplied `arctic_locker_v9.html`. It contains student parcel lookup and authenticated administrator locker, student, history and settings screens. The original HTML and project requirements are preserved unchanged.
 
-**Current phase:** dashboard implementation and live Firebase setup are complete. Website deployment and connection to the physical ESP32 remain deferred at the user's request. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed. The permanent Law administrator user still needs to be created and granted its role.
+**Current phase:** dashboard implementation, live Firebase setup and the permanent Law administrator account are configured and verified. Website deployment and connection to the physical ESP32 remain deferred at the user's request. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed.
 
-Firebase project: `locker-b67d4`; web app: `WebAppPi`; database: `locker-b67d4-default-rtdb` in Singapore. Live security rules and six locker records are initialized and verified. All 23 live access/backend checks passed, and desktop/mobile student pages connect successfully. Supplied web configuration and the private backend credential remain local. See the [remaining administrator step](docs/FIREBASE_SETUP.md). The private source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
+Firebase project: `locker-b67d4`; web app: `WebAppPi`; database: `locker-b67d4-default-rtdb` in Singapore. Live security rules and six locker records are initialized and verified. All 23 live access/backend checks and 14 permanent-administrator desktop/mobile checks passed. Administrator username: **Law**; use the password configured in Firebase. Supplied web configuration, administrator email mapping and private backend credential remain local. See [Firebase setup and account administration](docs/FIREBASE_SETUP.md). The private source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
 
 ## Run locally
 

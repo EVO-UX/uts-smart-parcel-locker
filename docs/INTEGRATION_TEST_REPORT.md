@@ -12,6 +12,8 @@ Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, back
 | Database rules | Passed against local RTDB emulator | `dashboard/tests/rules.integration.ts` |
 | Live Firebase rules/auth/backend | 23 passed; temporary verification user and allowlist entry removed | `npm run verify:live -- http://127.0.0.1:3000`; sanitized `artifacts/firebase-live-verification.json` |
 | Live student dashboard | Desktop/mobile Chrome passed: cloud connected, six slots, unknown hardware state and disabled lookup pending initial synchronization | `artifacts/live-student-desktop.png`, `artifacts/live-student-mobile.png` |
+| Permanent administrator credentials and permissions | Live password sign-in, trusted admin claim and allowlist verified; incorrect password rejected | `artifacts/admin-account-setup.json`, `artifacts/admin-invalid-password-check.json`; no passwords/tokens recorded |
+| Permanent administrator desktop/mobile UI | 14 passed: login, six slots with ESP disabled, reload persistence, protected directory, history, settings, logout and route protection | `artifacts/permanent-admin-browser-verification.json`; `artifacts/live-law-admin-desktop.png`, `artifacts/live-law-admin-mobile.png` |
 | Non-overwriting live setup | Second apply preserved all existing state (`stateCreated:false`, `existingStatePreserved:true`) | `artifacts/firebase-live-setup.json` |
 | Desktop/mobile browser and API tests | 10 passed across Chrome desktop and iPhone-sized Chromium viewports | `dashboard/tests/browser/dashboard.spec.ts` |
 | Production build | Passed, all pages and API routes compiled | `npm run build`, Next.js 16.5.1 |
@@ -36,7 +38,7 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 | --- | --- |
 | Live Firebase project | Active locker-b67d4 / project number 705346431944 verified with supplied service credential; web configuration stored locally |
 | Live product readiness | Database Management API and Email/Password Authentication enabled; Singapore instance discovered; six records initialized; live rules verified |
-| Real administrator account | Permanent user/email still pending. Live custom-token authentication and backend roles passed with a temporary identity, now deleted; permanent email/password login remains unverified |
+| Real administrator account | Owner-selected permanent account configured and verified through live email/password Authentication, trusted claims, allowlist and desktop/mobile dashboard. No password is committed or logged |
 | Real student identity/RFID | Full name and ID supplied in document; exact firmware spelling and UID unverified |
 | Real current parcel assignment | Unknown; bootstrap does not fabricate occupancy or restore the initial demo parcel |
 | Firmware compilation/upload | Not run: no firmware or board configuration supplied |
@@ -79,8 +81,8 @@ The matrix below maps each requested case to the implementation-phase evidence. 
 | TC22 | Loading and error states display correctly. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
 | TC23 | Locker animations follow actual reported hardware states. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
 | TC24 | Live mode contains no simulated sensor controls. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
-| TC25 | Authorized administrator can log in. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
-| TC26 | Incorrect password is rejected. | Authorized emulator admin succeeds; invalid or unauthorized access rejected. | PASS — emulator/API tests; live pending |
+| TC25 | Authorized administrator can log in. | Permanent Law account signed in successfully on desktop and mobile using live Firebase. | PASS — live browser and Auth |
+| TC26 | Incorrect password is rejected. | Live Firebase rejected an incorrect password with HTTP 400. | PASS — live Auth |
 | TC27 | Unauthenticated users cannot access privileged operations. | Unauthenticated backend requests were denied on the live local production server. | PASS — live backend |
 | TC28 | Public users cannot write Firebase locker records. | Live rules matched the repository and rejected anonymous writes; client command writes were denied. | PASS — live rules |
 | TC29 | Public users cannot read protected RFID credentials. | Live protected RFID reads were denied to public and temporary administrator clients. | PASS — live rules |

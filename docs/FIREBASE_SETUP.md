@@ -4,12 +4,13 @@ Selected project: **locker-b67d4**, with web app **WebAppPi**. Supplied web conf
 
 Verified database URL: `https://locker-b67d4-default-rtdb.asia-southeast1.firebasedatabase.app`.
 
-## Remaining administrator account step
+## Configured administrator account
 
-The products are ready, but the permanent administrator user has not been created. The live Auth user list is empty after verification cleanup. Temporary verification identities and allowlist entries were removed.
+The owner-selected email/password account is configured with display name **Law**, the trusted `admin:true` claim and its database allowlist entry. The email mapping is saved in the ignored `dashboard/.env.local` file. The supplied password was applied through Firebase Authentication and was not written to source files, documentation, GitHub or verification reports.
 
-1. Open [Authentication → Users](https://console.firebase.google.com/project/locker-b67d4/authentication/users), select **Add user**, and create the email/password account to use for the Law administrator. Keep the password private.
-2. Provide that user's email or Firebase Auth UID. Set `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL` locally and run `npm run grant-role -- admin FIREBASE_AUTH_UID` to configure its trusted role and allowlist. Sign in again after granting the role. The visible dashboard username remains **Law**.
+Live password sign-in and server-side token/role verification passed. Desktop and mobile browser checks verified login, protected student-directory reads, session persistence after reload, history, settings and logout protection. An incorrect-password request was rejected by Firebase. The visible dashboard username is **Law**. Temporary verification accounts from earlier checks were removed; the permanent administrator is retained.
+
+For future account maintenance, use [Authentication → Users](https://console.firebase.google.com/project/locker-b67d4/authentication/users). On a new workstation, set `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL` locally to the owner-selected account email. Grant or revoke roles using the existing `grant-role` command and the user's Firebase Auth UID. Never commit a password or service-account JSON.
 
 ## Setup and repeatability
 
@@ -28,7 +29,7 @@ The database URL was discovered from the actual instance and written to the loca
 
 `npm run verify:live -- http://127.0.0.1:3000` passed 23 checks against live Firebase and a temporary local production server. It verifies rules, public/private access, live token exchange and verification, role/allowlist enforcement, backend access, and rejection of commands while ESP commissioning is disabled. It creates an email-free temporary verification identity, then deletes it and its allowlist entry in cleanup. Tokens and private values are never written to the report.
 
-This verification command is for the initial uncommissioned setup state, before hardware assignments are imported. It is not a routine monitor for an active physical locker. It does not establish that the permanent Law email/password login works; that awaits the account step above. Desktop and mobile Chrome checks also confirmed the live student page shows Cloud connected, six slots and the initial-synchronization notice, with lookup disabled while real hardware assignment is unknown.
+This verification command is for the initial uncommissioned setup state, before hardware assignments are imported. It is not a routine monitor for an active physical locker. It covers temporary custom-token authentication; the permanent Law email/password account was verified separately, with all 14 desktop/mobile checks passing. Desktop and mobile Chrome checks also confirmed the live student page shows Cloud connected, six slots and the initial-synchronization notice, with lookup disabled while real hardware assignment is unknown.
 
 The supplied Terraform resource identifies the web app, but does not include its runtime `firebaseConfig`. In [Project settings → General](https://console.firebase.google.com/project/locker-b67d4/settings/general), select WebAppPi and copy the SDK configuration object. The application needs `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId`. Obtain the exact database URL from Realtime Database if it is absent from that object. Firebase web configuration is public project metadata, not a service-account private key. [Firebase web setup](https://firebase.google.com/docs/web/setup).
 
