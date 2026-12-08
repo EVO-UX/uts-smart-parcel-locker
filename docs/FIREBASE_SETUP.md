@@ -6,9 +6,11 @@ Verified database URL: `https://locker-b67d4-default-rtdb.asia-southeast1.fireba
 
 ## Configured administrator account
 
-The owner-selected email/password account is configured with display name **Law**, the trusted `admin:true` claim and its database allowlist entry. The email mapping is saved in the ignored `dashboard/.env.local` file. The supplied password was applied through Firebase Authentication and was not written to source files, documentation, GitHub or verification reports.
+The owner-selected email/password account is configured with display name **Lai**, the trusted `admin:true` claim and its database allowlist entry. The email mapping is saved in the ignored `dashboard/.env.local` file. The supplied password was applied through Firebase Authentication and was not written to source files, documentation, GitHub or verification reports.
 
-Live password sign-in and server-side token/role verification passed. Desktop and mobile browser checks verified login, protected student-directory reads, session persistence after reload, history, settings and logout protection. An incorrect-password request was rejected by Firebase. The visible dashboard username is **Law**. Temporary verification accounts from earlier checks were removed; the permanent administrator is retained.
+Live password sign-in and server-side token/role verification passed. Desktop and mobile browser checks verified login, protected student-directory reads, session persistence after reload, history, settings and logout protection. An incorrect-password request was rejected by Firebase. The visible dashboard username is **Lai**. Temporary verification accounts from earlier checks were removed; the permanent administrator is retained.
+
+The username is defined once in `dashboard/lib/admin-identity.ts` and shared by the login page, dashboard greeting and session API. The Firebase administrator display name is also Lai. Six focused desktop/mobile checks verified the renamed login using the existing password and rejected the previous username. The student's registered Law identity is separate.
 
 For future account maintenance, use [Authentication → Users](https://console.firebase.google.com/project/locker-b67d4/authentication/users). On a new workstation, set `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL` locally to the owner-selected account email. Grant or revoke roles using the existing `grant-role` command and the user's Firebase Auth UID. Never commit a password or service-account JSON.
 
@@ -29,7 +31,7 @@ The database URL was discovered from the actual instance and written to the loca
 
 `npm run verify:live -- http://127.0.0.1:3000` passed 23 checks against live Firebase and a temporary local production server. It verifies rules, public/private access, live token exchange and verification, role/allowlist enforcement, backend access, and rejection of commands while ESP commissioning is disabled. It creates an email-free temporary verification identity, then deletes it and its allowlist entry in cleanup. Tokens and private values are never written to the report.
 
-This verification command is for the initial uncommissioned setup state, before hardware assignments are imported. It is not a routine monitor for an active physical locker. It covers temporary custom-token authentication; the permanent Law email/password account was verified separately, with all 14 desktop/mobile checks passing. Desktop and mobile Chrome checks also confirmed the live student page shows Cloud connected, six slots and the initial-synchronization notice, with lookup disabled while real hardware assignment is unknown.
+This verification command is for the initial uncommissioned setup state, before hardware assignments are imported. It is not a routine monitor for an active physical locker. It covers temporary custom-token authentication; the permanent Lai email/password account was verified separately, with all 14 desktop/mobile checks passing. Desktop and mobile Chrome checks also confirmed the live student page shows Cloud connected, six slots and the initial-synchronization notice, with lookup disabled while real hardware assignment is unknown.
 
 The supplied Terraform resource identifies the web app, but does not include its runtime `firebaseConfig`. In [Project settings → General](https://console.firebase.google.com/project/locker-b67d4/settings/general), select WebAppPi and copy the SDK configuration object. The application needs `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId`. Obtain the exact database URL from Realtime Database if it is absent from that object. Firebase web configuration is public project metadata, not a service-account private key. [Firebase web setup](https://firebase.google.com/docs/web/setup).
 
@@ -43,7 +45,7 @@ The ready-to-review data structure is in `firebase/seed/initial-state.json`. It 
 2. Use the existing WebAppPi app. Copy its API key, auth domain, project ID, database URL and app ID into `dashboard/.env.local`, using `.env.example` as the template. Preserve a configured local environment file.
 3. Use the existing Singapore database URL listed above.
 4. Enable Authentication → Email/Password. Create a dedicated administrator email account with a strong password. The old `1234` and `admin / Admin123!` credentials are not supported.
-5. Put that email in `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL`. The login screen uses the visible username `Law`. This email is a public app identifier, not a secret.
+5. Put that email in `NEXT_PUBLIC_FIREBASE_ADMIN_EMAIL`. The login screen uses the visible username `Lai`. This email is a public app identifier, not a secret.
 6. Create a dedicated server service account with the necessary Authentication administration and Realtime Database access. Store its project ID, client email and private key in the server-only environment variables. Do not upload its JSON or key to GitHub or chat.
 7. Run `npm run grant-role -- admin FIREBASE_AUTH_UID` from `dashboard/`. This sets the trusted claim and `access/admins/UID` allowlist. Sign in again after a role change.
 8. Run `npm run bootstrap`. It only writes if `/state` is absent. It creates six slots, disabled integration, and Law Chee Yew (`Bcs24020044`) as a pending, unverified identity. It does not create a fake UID, a real parcel assignment or sensor readings.

@@ -185,11 +185,11 @@ test('Local emulator completes collection, deposit and manual access through pro
 });
 async function login(page: Page) {
   await page.goto('/admin/login');
-  await page.getByLabel('Username', { exact: true }).fill('Law');
+  await page.getByLabel('Username', { exact: true }).fill('Lai');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/lockers/);
-  await expect(page.getByText('Welcome, Law')).toBeVisible();
+  await expect(page.getByText('Welcome, Lai')).toBeVisible();
 }
 test('Student lookup, real-time updates, six lockers and public privacy', async ({ page }) => {
   await page.goto('/');
@@ -241,7 +241,7 @@ test('Authentication guards, password toggle and invalid login', async ({ page, 
   await page.getByLabel('Password', { exact: true }).fill('invalid-password');
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
-  await page.getByLabel('Username', { exact: true }).fill('Law');
+  await page.getByLabel('Username', { exact: true }).fill('Lai');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.locator('#main').getByRole('alert')).toContainText('Unable to sign in');
   const unauthorized = await request.post('/api/admin/commands', {

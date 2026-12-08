@@ -14,6 +14,7 @@ Run date: 8 December 2026 (Malaysia time). Scope: dashboard implementation, back
 | Live student dashboard | Desktop/mobile Chrome passed: cloud connected, six slots, unknown hardware state and disabled lookup pending initial synchronization | `artifacts/live-student-desktop.png`, `artifacts/live-student-mobile.png` |
 | Permanent administrator credentials and permissions | Live password sign-in, trusted admin claim and allowlist verified; incorrect password rejected | `artifacts/admin-account-setup.json`, `artifacts/admin-invalid-password-check.json`; no passwords/tokens recorded |
 | Permanent administrator desktop/mobile UI | 14 passed: login, six slots with ESP disabled, reload persistence, protected directory, history, settings, logout and route protection | `artifacts/permanent-admin-browser-verification.json`; `artifacts/live-law-admin-desktop.png`, `artifacts/live-law-admin-mobile.png` |
+| Administrator username change to Lai | 6 focused desktop/mobile checks passed: Lai signs in with the existing password, old username is rejected, and session survives reload | `artifacts/lai-username-verification.json`; build and lint passed |
 | Non-overwriting live setup | Second apply preserved all existing state (`stateCreated:false`, `existingStatePreserved:true`) | `artifacts/firebase-live-setup.json` |
 | Desktop/mobile browser and API tests | 10 passed across Chrome desktop and iPhone-sized Chromium viewports | `dashboard/tests/browser/dashboard.spec.ts` |
 | Production build | Passed, all pages and API routes compiled | `npm run build`, Next.js 16.5.1 |
@@ -81,7 +82,7 @@ The matrix below maps each requested case to the implementation-phase evidence. 
 | TC22 | Loading and error states display correctly. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
 | TC23 | Locker animations follow actual reported hardware states. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
 | TC24 | Live mode contains no simulated sensor controls. | Verified in desktop/mobile local browser suite and visual/source review. | PASS — browser/UI evidence |
-| TC25 | Authorized administrator can log in. | Permanent Law account signed in successfully on desktop and mobile using live Firebase. | PASS — live browser and Auth |
+| TC25 | Authorized administrator can log in. | Permanent Lai account signed in successfully on desktop and mobile using live Firebase. | PASS — live browser and Auth |
 | TC26 | Incorrect password is rejected. | Live Firebase rejected an incorrect password with HTTP 400. | PASS — live Auth |
 | TC27 | Unauthenticated users cannot access privileged operations. | Unauthenticated backend requests were denied on the live local production server. | PASS — live backend |
 | TC28 | Public users cannot write Firebase locker records. | Live rules matched the repository and rejected anonymous writes; client command writes were denied. | PASS — live rules |

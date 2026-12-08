@@ -1,4 +1,5 @@
 'use client';
+import { ADMIN_USERNAME } from '@/lib/admin-identity';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -132,7 +133,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
             <div>
               <span className="eyebrow">UTS PARCEL MANAGEMENT</span>
               <h2>Admin Dashboard</h2>
-              <p>Welcome, Law</p>
+              <p>Welcome, {ADMIN_USERNAME}</p>
             </div>
             <div className="admin-account">
               <span className={`connection ${online ? 'connected' : ''}`}>

@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { body, endpoint, identity, mutate } from '@/lib/server';
 import { DomainError, registerStudent, submitCommand, updateStudent } from '@/lib/domain';
 import { firebaseAdmin } from '@/lib/firebase/admin-core';
+import { ADMIN_USERNAME } from '@/lib/admin-identity';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ act
     if (action === 'session')
       return {
         uid: caller.uid,
-        displayName: 'Law',
+        displayName: ADMIN_USERNAME,
         integrationEnabled:
           process.env.ESP_INTEGRATION_ENABLED === 'true' &&
           (await firebaseAdmin().database.ref('state/private/integrationEnabled').get()).val() ===

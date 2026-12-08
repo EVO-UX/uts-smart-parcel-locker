@@ -2,7 +2,7 @@
 
 ## Implemented boundaries
 
-- Firebase Authentication handles passwords and session tokens. The visible username Law maps to the configured dedicated admin email. No demo password is accepted or displayed.
+- Firebase Authentication handles passwords and session tokens. The visible username Lai maps to the configured dedicated admin email. No demo password is accepted or displayed.
 - Protected APIs verify ID tokens with revocation checking, trusted `admin`/`deviceId` custom claims and server-managed allowlists. Student identity alone never grants administrative access. Frontend navigation protection is only an additional user-interface guard.
 - Rules deny all client database writes, including administrators and devices. Public reads are limited to `/state/public`; administrators may read selected operational paths. Raw RFID credentials, authoritative parcels, processed event IDs and allowlists remain backend-only.
 - Privileged mutations use transactions to reserve the locker, reject conflicting commands, preserve idempotency, and atomically update completed transactions and public projections.
@@ -33,4 +33,4 @@ Door animation and servo target indicate commanded position. There is no indepen
 
 ## Tests and outstanding work
 
-See `INTEGRATION_TEST_REPORT.md` for actual results. Live Firebase rules, signed-token authentication, role/allowlist enforcement and the local backend passed 23 checks with a temporary identity; its account and allowlist entry were removed. The permanent Law account passed live email/password authentication, invalid-password rejection and 14 desktop/mobile checks, including session persistence, protected reads and logout. Its password is managed by Firebase and absent from the repository and reports. Firmware integration, physical safety and Vercel production behavior remain unverified and deferred. Do not infer hardware or deployed-site behavior from software checks.
+See `INTEGRATION_TEST_REPORT.md` for actual results. Live Firebase rules, signed-token authentication, role/allowlist enforcement and the local backend passed 23 checks with a temporary identity; its account and allowlist entry were removed. The permanent Lai account passed live email/password authentication, invalid-password rejection and 14 desktop/mobile checks, including session persistence, protected reads and logout. Its password is managed by Firebase and absent from the repository and reports. Firmware integration, physical safety and Vercel production behavior remain unverified and deferred. Do not infer hardware or deployed-site behavior from software checks.

@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { useSession } from '@/components/Providers';
 import { firebaseClient } from '@/lib/firebase/client';
+import { ADMIN_USERNAME } from '@/lib/admin-identity';
 export default function LoginPage() {
   const [show, setShow] = useState(false),
     [busy, setBusy] = useState(false),
@@ -29,7 +30,7 @@ export default function LoginPage() {
       setError('Administrator sign-in will be available after Firebase account setup.');
       return;
     }
-    if (String(fields.get('username')).trim().toLowerCase() !== 'law') {
+    if (String(fields.get('username')).trim().toLowerCase() !== ADMIN_USERNAME.toLowerCase()) {
       setError('Incorrect username or password.');
       return;
     }
@@ -78,7 +79,7 @@ export default function LoginPage() {
             id="username"
             name="username"
             autoComplete="username"
-            placeholder="Law"
+            placeholder={ADMIN_USERNAME}
             required
             maxLength={100}
           />
