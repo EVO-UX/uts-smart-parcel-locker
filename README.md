@@ -4,7 +4,7 @@ The dashboard is a Next.js and TypeScript application based on the supplied `arc
 
 **Current phase:** implement and test the dashboard. Website deployment and connection to the physical ESP32 remain deferred at the user's request. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed. Live Firebase setup requires the owner's project configuration.
 
-Firebase project: `locker-b67d4`; existing web app: `WebAppPi`. The project alias, environment template and initial database structure are prepared. Live initialization awaits the web configuration and private backend access. The private GitHub source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
+Firebase project: `locker-b67d4`; existing web app: `WebAppPi`. The supplied web configuration and verified backend credential are configured locally. Live initialization awaits the owner's Realtime Database and Authentication activation; Google denied the service account permission to enable the database API. Run `npm run firebase:setup` to check readiness and `npm run firebase:setup -- --apply` after owner activation. See the [exact owner steps](docs/FIREBASE_SETUP.md). The private GitHub source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
 
 ## Run locally
 

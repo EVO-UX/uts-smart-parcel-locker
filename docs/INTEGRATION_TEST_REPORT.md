@@ -31,8 +31,9 @@ A cold backend could receive an initially empty Firebase transaction cache. Back
 
 | Area | Status and reason |
 | --- | --- |
-| Live Firebase project | Owner identified locker-b67d4 / WebAppPi; runtime configuration and authenticated backend access pending; no live data changed |
-| Real administrator account | Owner setup pending; only temporary emulator accounts tested |
+| Live Firebase project | Active locker-b67d4 / project number 705346431944 verified with supplied service credential; web configuration stored locally |
+| Live product readiness | Database management API disabled; service-account API activation attempt denied HTTP 403; Authentication config missing HTTP 404. No live database data or rules changed |
+| Real administrator account | Authentication activation and chosen administrator email/UID pending; only temporary emulator accounts tested |
 | Real student identity/RFID | Full name and ID supplied in document; exact firmware spelling and UID unverified |
 | Real current parcel assignment | Unknown; bootstrap does not fabricate occupancy or restore the initial demo parcel |
 | Firmware compilation/upload | Not run: no firmware or board configuration supplied |

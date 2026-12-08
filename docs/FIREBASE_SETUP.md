@@ -1,6 +1,25 @@
 # Firebase setup
 
-Selected project: **locker-b67d4**, with the existing web app **WebAppPi**, as supplied by the owner. `.firebaserc` and the local environment template target this project. No live database has been initialized yet: Firebase CLI has no authorized account, and web/backend configuration is still pending. Reuse this project; do not create a duplicate or enable billing.
+Selected project: **locker-b67d4**, with the existing web app **WebAppPi**. The owner supplied its web configuration and a service-account credential. Both are configured locally; the private JSON is stored in the ignored `.secrets` directory. Live project access and credential ownership have been verified. No database records have been written yet.
+
+## Current owner actions
+
+The live diagnostic found that Realtime Database Management API is disabled and Authentication has no initialized project configuration (`CONFIGURATION_NOT_FOUND`). Google returned HTTP 403 when the supplied service account attempted to enable the database API. A new private key is not needed to resolve this product-activation step.
+
+1. As the project owner, open [Realtime Database](https://console.firebase.google.com/project/locker-b67d4/database), create the database in **Singapore / asia-southeast1**, and choose **locked mode**. Remain on the no-cost plan.
+2. Open [Authentication](https://console.firebase.google.com/project/locker-b67d4/authentication), select **Get started**, and enable the **Email/Password** provider. No Identity Platform upgrade or billing change is required by this dashboard.
+3. Create the administrator user, then provide its email or Firebase Auth UID so its trusted administrator role and allowlist can be configured. Keep its password private.
+
+After these owner actions, run from `dashboard/`:
+
+```powershell
+npm run firebase:setup
+npm run firebase:setup -- --apply
+```
+
+The default command checks the live project without changing cloud data. It discovers the existing database URL and fills the ignored local environment file when exactly one instance is available. `--apply` backs up the existing root and security rules under `.secrets/backups`, refuses unrelated root data, applies and verifies the repository rules, and initializes `/state` only if absent. Existing assignments are preserved. It does not activate paid products, create administrator passwords, deploy the website or enable ESP operations. The sanitized result is written to `artifacts/firebase-live-setup.json`.
+
+The actual supplied web configuration does not contain `databaseURL`; this must be discovered after the database is created. Do not guess or publish a database endpoint before that step succeeds. The private credential is intentionally absent from GitHub. Reuse this Firebase project; do not create a duplicate or enable billing.
 
 The supplied Terraform resource identifies the web app, but does not include its runtime `firebaseConfig`. In [Project settings → General](https://console.firebase.google.com/project/locker-b67d4/settings/general), select WebAppPi and copy the SDK configuration object. The application needs `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId`. Obtain the exact database URL from Realtime Database if it is absent from that object. Firebase web configuration is public project metadata, not a service-account private key. [Firebase web setup](https://firebase.google.com/docs/web/setup).
 
