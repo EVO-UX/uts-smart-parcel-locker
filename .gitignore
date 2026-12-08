@@ -22,3 +22,6 @@ artifacts-*.json
 .secrets/
 dashboard/identity-import.json
 dashboard/hardware-state-import.json
+
+.vercel
+.env*

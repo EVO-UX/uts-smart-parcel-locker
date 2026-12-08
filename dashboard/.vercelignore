@@ -1,0 +1,14 @@
+node_modules
+.next
+.env*
+.vercel
+test-results
+playwright-report
+*-debug.log
+*.tsbuildinfo
+*service-account*.json
+*serviceAccount*.json
+*.pem
+*.key
+identity-import.json
+hardware-state-import.json
