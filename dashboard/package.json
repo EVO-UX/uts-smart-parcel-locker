@@ -11,6 +11,7 @@
     "test": "tsx --test tests/*.test.ts",
     "test:rules": "tsx --test tests/rules.integration.ts",
     "test:e2e": "playwright test",
+    "test:preview": "playwright test --config playwright.preview.config.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
     "export-seed": "tsx scripts/export-seed.ts",
     "firebase:setup": "tsx scripts/setup-cloud.ts",

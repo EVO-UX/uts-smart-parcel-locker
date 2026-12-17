@@ -1,182 +1,175 @@
-'use client';
+﻿'use client';
 import { useRef, useState, type FormEvent } from 'react';
 import { Header } from '@/components/Header';
 import { LockerWall } from '@/components/LockerWall';
+import { useSession } from '@/components/Providers';
 import { useNow, usePublicData } from '@/hooks/useCloud';
-import { emptyState, isOnline, searchParcels, malaysiaTime } from '@/lib/model';
+import { emptyState, searchParcels } from '@/lib/model';
+
 export default function StudentDashboard() {
-  const { data, status } = usePublicData();
+  const { preview } = useSession();
+  const { data, status } = usePublicData(preview);
   const now = useNow();
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState('');
+  const [selectedLookup, setSelectedLookup] = useState<string | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const [active, setActive] = useState(-1);
   const dialog = useRef<HTMLDialogElement>(null);
   const lookupReady = status === 'ready' && data.initialized;
-  const results = searchParcels(data, searched);
+  const matches = lookupReady ? searchParcels(data, query) : [];
+  const suggestions = Array.from(new Map(matches.map((p) => [p.lookupId, p])).values()).slice(0, 8);
+  const expanded = suggesting && suggestions.length > 0;
+  const results = lookupReady
+    ? searchParcels(data, searched).filter((p) => !selectedLookup || p.lookupId === selectedLookup)
+    : [];
   const total = results.reduce((n, p) => n + p.quantity, 0);
-  const groups = Array.from(new Set(results.map((x) => x.lookupId))).map((id) => ({
+  const groups = Array.from(new Set(results.map((p) => p.lookupId))).map((id) => ({
     id,
-    name: results.find((x) => x.lookupId === id)!.displayName,
-    parcels: results.filter((x) => x.lookupId === id),
+    name: results.find((p) => p.lookupId === id)!.displayName,
+    parcels: results.filter((p) => p.lookupId === id),
   }));
+  function choose(name: string, lookupId: string) {
+    setQuery(name);
+    setSearched(name);
+    setSelectedLookup(lookupId);
+    setSuggesting(false);
+    setActive(-1);
+    dialog.current?.showModal();
+  }
   function search(e: FormEvent) {
     e.preventDefault();
     if (!lookupReady || !query.trim()) return;
     setSearched(query.trim());
+    setSelectedLookup(null);
+    setSuggesting(false);
     dialog.current?.showModal();
   }
-  const lockers = Object.values(data.lockers ?? emptyState().public.lockers).sort(
-    (a, b) => a.id - b.id,
-  );
   return (
     <>
       <Header />
       <main id="main" className="student-main">
-        <section className="hero">
-          <div className="hero-copy">
-            <span className="eyebrow">YOUR CAMPUS. YOUR PARCEL. READY WHEN YOU ARE.</span>
-            <h2>
-              Find and collect
-              <br />
-              your parcel.
-            </h2>
-            <p>A quick check online. A simple tap at the locker.</p>
-            <form className="searchbar" onSubmit={search}>
+        {preview && <div className="preview-note">Preview · Example parcel data</div>}
+        <section className="collection-guide compact-guide" aria-label="How to collect your parcel">
+          {[
+            ['Find your parcel', 'Search your name.'],
+            ['Visit your locker', 'Check your locker number.'],
+            ['Tap and collect', 'Tap your card at the locker.'],
+          ].map(([title, description], i) => (
+            <div key={title}>
+              <span className="guide-icon">{i + 1}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <section className="parcel-search" aria-labelledby="search-title">
+          <h2 id="search-title">Find your parcel</h2>
+          <form className="searchbar" onSubmit={search}>
+            <div
+              className="search-input-wrap"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setSuggesting(false);
+              }}
+            >
               <label className="sr-only" htmlFor="parcel-search">
                 Search your name
               </label>
               <input
                 id="parcel-search"
-                placeholder="Enter your name…"
-                autoComplete="name"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={expanded}
+                aria-controls={expanded ? 'name-suggestions' : undefined}
+                aria-activedescendant={
+                  expanded && active >= 0 ? `name-option-${active}` : undefined
+                }
+                placeholder="Enter your name"
+                autoComplete="off"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
                 required
                 maxLength={100}
+                onFocus={() => setSuggesting(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearched('');
+                  setSelectedLookup(null);
+                  setSuggesting(true);
+                  setActive(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSuggesting(false);
+                    setActive(-1);
+                  }
+                  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && suggestions.length) {
+                    e.preventDefault();
+                    setSuggesting(true);
+                    setActive(
+                      e.key === 'ArrowDown'
+                        ? (active + 1) % suggestions.length
+                        : active <= 0
+                          ? suggestions.length - 1
+                          : active - 1,
+                    );
+                  }
+                  if (e.key === 'Enter' && expanded && suggestions[active]) {
+                    e.preventDefault();
+                    choose(suggestions[active].displayName, suggestions[active].lookupId);
+                  }
+                }}
               />
-              <button disabled={!lookupReady} aria-label="Search parcels">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
+              {expanded && (
+                <ul
+                  id="name-suggestions"
+                  className="name-suggestions"
+                  role="listbox"
+                  aria-label="Matching parcel recipients"
                 >
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path d="m16 16 5 5" />
-                </svg>
-                <span>Search</span>
-              </button>
-            </form>
-            <small className="hero-hint">
-              Collect in person using your registered student card.
-            </small>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="mini-lockers">
-              {Array.from({ length: 6 }, (_, i) => (
-                <div key={i}>
-                  <span>0{i + 1}</span>
-                  <i />
-                </div>
-              ))}
+                  {suggestions.map((p, i) => (
+                    <li key={p.lookupId} role="presentation">
+                      <button
+                        type="button"
+                        role="option"
+                        id={`name-option-${i}`}
+                        aria-selected={active === i}
+                        tabIndex={-1}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => choose(p.displayName, p.lookupId)}
+                      >
+                        <span>{p.displayName}</span>
+                        <small>Locker {String(p.lockerId).padStart(2, '0')}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <span className="art-label">SMART CAMPUS · UTS</span>
-          </div>
+            <button disabled={!lookupReady} aria-label="Search parcels">
+              Search
+            </button>
+          </form>
+          {!lookupReady && (
+            <p className="search-availability" role="status">
+              {status === 'loading'
+                ? 'Loading parcels…'
+                : 'Parcel search is currently unavailable. Please check again later.'}
+            </p>
+          )}
         </section>
-        <div aria-live="polite">
-          {status === 'unconfigured' && (
-            <div className="notice info">
-              <b>Cloud connection has not been configured yet.</b>
-              <span>
-                Parcel information will appear when Firebase is connected. ESP connection is planned
-                for the next phase.
-              </span>
-            </div>
-          )}
-          {status === 'loading' && <div className="notice">Connecting to parcel information…</div>}
-          {status === 'ready' && !data.initialized && (
-            <div className="notice info">
-              <b>Parcel records are awaiting initial synchronization.</b>
-              <span>
-                Lookup will be available after the existing locker assignment has been confirmed.
-              </span>
-            </div>
-          )}
-          {status === 'error' && (
-            <div className="notice error">
-              <b>Parcel information is temporarily unavailable.</b>
-              <span>We could not connect to the database. Please try again later.</span>
-            </div>
-          )}
-        </div>
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">CAMPUS PARCEL STATION</span>
-            <h2>Locker wall</h2>
-            <p>Six slots. One physical prototype. More room to grow.</p>
-          </div>
-          <span className={`connection ${status === 'ready' ? 'connected' : ''}`}>
-            {status === 'ready' ? 'Cloud connected' : 'Cloud not connected'}
-          </span>
-        </div>
-        <div className="legend" aria-label="Locker status legend">
-          <span>
-            <i className="occupied" />
-            Occupied
-          </span>
-          <span>
-            <i className="vacant" />
-            Vacant
-          </span>
-          <span>
-            <i className="busy" />
-            In progress
-          </span>
-          <span>
-            <i className="unavailable" />
-            Not connected
-          </span>
+        <div className="section-heading student-locker-heading">
+          <h2>Lockers</h2>
         </div>
         <LockerWall
-          lockers={lockers}
+          lockers={Object.values(data.lockers ?? emptyState().public.lockers).sort(
+            (a, b) => a.id - b.id,
+          )}
           now={now}
           heartbeat={data.lastHeartbeatAt}
-          highlight={results.map((x) => x.lockerId)}
+          highlight={matches.map((p) => p.lockerId)}
         />
-        <div className="station-meta">
-          <span>
-            Locker 01 ·{' '}
-            {isOnline(data.lastHeartbeatAt, now)
-              ? 'Device online'
-              : 'Device offline / not connected'}
-          </span>
-          <span>Last cloud update: {malaysiaTime(data.updatedAt)}</span>
-        </div>
-        <section className="collection-guide">
-          <div>
-            <span className="guide-icon">1</span>
-            <div>
-              <h3>Find your parcel</h3>
-              <p>Search your registered name above.</p>
-            </div>
-          </div>
-          <div>
-            <span className="guide-icon">2</span>
-            <div>
-              <h3>Visit your locker</h3>
-              <p>Check the locker number in your result.</p>
-            </div>
-          </div>
-          <div>
-            <span className="guide-icon">3</span>
-            <div>
-              <h3>Tap and collect</h3>
-              <p>Use your registered student card.</p>
-            </div>
-          </div>
-        </section>
         <dialog
           ref={dialog}
           className="result-modal"
@@ -185,21 +178,19 @@ export default function StudentDashboard() {
             if (e.target === dialog.current) dialog.current.close();
           }}
         >
+          {preview && <span className="preview-note">Example parcel</span>}
           <div className={`result-icon ${results.length ? 'found' : ''}`}>
             {results.length ? '✓' : '—'}
           </div>
-          <span className="eyebrow">PARCEL LOOKUP</span>
           <h2 id="result-title">
-            {status !== 'ready'
-              ? 'Connection unavailable'
-              : !data.initialized
-                ? 'Parcel information pending'
-                : results.length
-                  ? 'Parcel found'
-                  : 'No parcel found'}
+            {!lookupReady
+              ? 'Search unavailable'
+              : results.length
+                ? 'Parcel found'
+                : 'No parcel found'}
           </h2>
           {!lookupReady ? (
-            <p>We cannot verify parcel availability. Please reconnect and search again.</p>
+            <p>Please check again later.</p>
           ) : results.length ? (
             <>
               <p className="muted">
@@ -218,17 +209,7 @@ export default function StudentDashboard() {
                   ))}
                 </div>
               ))}
-              {groups.length > 1 && (
-                <p>
-                  Several registered identities match. Only your own registered card can authorize
-                  collection.
-                </p>
-              )}
-              <p>
-                Please proceed to your locker
-                <br />
-                and tap your student card.
-              </p>
+              <p>Visit your locker and tap your registered student card.</p>
             </>
           ) : (
             <p>

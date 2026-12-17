@@ -3,7 +3,13 @@ export const HEARTBEAT_TIMEOUT_MS = 45_000;
 export const TELEMETRY_TIMEOUT_MS = 15_000;
 export type Occupancy = 'UNKNOWN' | 'VACANT' | 'OCCUPIED' | 'DISCREPANCY' | 'UNAVAILABLE';
 export type Door = 'UNKNOWN' | 'OPENING' | 'OPEN_COMMANDED' | 'CLOSING' | 'CLOSED_COMMANDED';
-export type CommandType = 'DEPOSIT' | 'ADMIN_OPEN' | 'ADMIN_CLOSE' | 'RECONCILE' | 'SYNC_STUDENTS';
+export const hardwareCommandTypes = ['TEST_LED', 'TEST_TFT', 'TEST_RFID', 'TEST_SERVO', 'RESET_SERVO'] as const;
+export type HardwareCommandType = (typeof hardwareCommandTypes)[number];
+export type CommandType =
+  | 'DEPOSIT' | 'ADMIN_OPEN' | 'ADMIN_CLOSE' | 'RECONCILE' | 'SYNC_STUDENTS' | HardwareCommandType;
+export function isHardwareCommand(type: CommandType): type is HardwareCommandType {
+  return hardwareCommandTypes.some((candidate) => candidate === type);
+}
 export type CommandStatus =
   'PENDING' | 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'REJECTED' | 'EXPIRED';
 export interface Locker {
@@ -24,6 +30,7 @@ export interface Locker {
   servoTargetAngle: number | null;
   confirmationElapsedMs: number;
   activeCommandId?: string;
+  collectionRequestId?: string;
   error?: string;
 }
 export interface Student {
@@ -42,6 +49,18 @@ export interface Device {
   firmwareVersion?: string;
   boardModel?: string;
   wifiRssi?: number;
+  manualControlOnly?: boolean;
+  cloudRfidCollection?: boolean;
+  hardwareDiagnostics?: boolean;
+  recoveryAvailable?: boolean;
+  readerOnline?: boolean;
+  rfidTestActive?: boolean;
+  rfidTestScans?: number;
+  rfidTestLastVerified?: boolean;
+  servoMoving?: boolean;
+  servoCalibrated?: boolean;
+  servoFault?: string | null;
+  depositStudentId?: string;
   recoveryRequired: boolean;
   lastSequence: number;
 }
@@ -53,6 +72,8 @@ export interface Command {
   actorId: string;
   studentId?: string;
   reason?: string;
+  areaClear?: boolean;
+  interruptedCommandId?: string;
   status: CommandStatus;
   createdAt: number;
   expiresAt: number;
@@ -69,6 +90,7 @@ export interface Parcel {
   status: 'AWAITING_COLLECTION' | 'COLLECTED';
   createdAt: number;
   collectedAt?: number;
+  pickupPermitId?: string;
 }
 export interface Activity {
   id: string;
@@ -194,6 +216,14 @@ export function detected(locker: Pick<Locker, 'distanceValid' | 'distanceCm'>): 
     locker.distanceCm > 0
     ? locker.distanceCm <= 8
     : null;
+}
+
+export function canReceiveDeposit(student: Student | undefined, device: Device): boolean {
+  if (!student || student.registrationStatus === 'DISABLED') return false;
+  if (device.manualControlOnly) {
+    return student.studentId.toUpperCase() === device.depositStudentId?.toUpperCase();
+  }
+  return student.registrationStatus === 'ACTIVE';
 }
 export function projectPublic(state: State, at: number | null): State {
   const p = state.private;

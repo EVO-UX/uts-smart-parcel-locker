@@ -19,3 +19,4 @@ node_modules
 **/hardware-state-import.json
 dashboard-requirements.extracted.txt
 artifacts-*.json
+firmware

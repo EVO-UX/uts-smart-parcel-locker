@@ -131,10 +131,20 @@ test('Local emulator completes collection, deposit and manual access through pro
   const studentContext = await browser.newContext();
   const studentPage = await studentContext.newPage();
   await studentPage.goto('/');
-  await expect(studentPage.locator('.physical .badge')).toHaveText('occupied');
-  await expect(page.getByRole('button', { name: 'Manual access', exact: true })).toBeEnabled();
-  await complete('COLLECTION_COMPLETED', { parcelId: 'test-parcel', studentId: 'TEST001' }, 16);
-  await expect(studentPage.locator('.physical .badge')).toHaveText('vacant');
+  await expect(studentPage.locator('.physical .badge')).toHaveText('Occupied');
+  await expect(page.getByRole('button', { name: 'Open locker 01', exact: true })).toBeEnabled();
+  const collectionRequestId = randomUUID();
+  const reserved = await page.request.post('/api/device/collection-start', {
+    headers: deviceHeaders,
+    data: { requestId: collectionRequestId, parcelId: 'test-parcel', studentId: 'TEST001' },
+  });
+  expect(reserved.status()).toBe(200);
+  await complete(
+    'COLLECTION_COMPLETED',
+    { parcelId: 'test-parcel', studentId: 'TEST001', collectionRequestId },
+    16,
+  );
+  await expect(studentPage.locator('.physical .badge')).toHaveText('Vacant');
   await expect(page.getByRole('button', { name: 'Deposit parcel', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Deposit parcel', exact: true }).click();
   await page.getByLabel('Receiver name', { exact: true }).fill('test');
@@ -152,13 +162,13 @@ test('Local emulator completes collection, deposit and manual access through pro
   await telemetry('DEPOSIT_WAITING', 5, 'OPEN_COMMANDED', 100);
   await expect(page.locator('.physical .cavity')).toHaveClass(/open/);
   await complete('DEPOSIT_COMPLETED', { commandId: deposit.id }, 5);
-  await expect(page.locator('.physical .badge')).toHaveText('occupied');
-  await page.getByRole('button', { name: 'Manual access', exact: true }).click();
+  await expect(page.locator('.physical .badge')).toHaveText('Occupied');
+  await page.getByRole('button', { name: 'Open locker 01', exact: true }).click();
   await page.getByLabel('Reason for opening locker').fill('   ');
-  await page.getByRole('button', { name: 'Confirm & open door', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Open locker', exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
   await page.getByLabel('Reason for opening locker').fill('Local emulator inspection');
-  await page.getByRole('button', { name: 'Confirm & open door', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Open locker', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   const pending = (
     await (await page.request.get('/api/device/commands', { headers: deviceHeaders })).json()
@@ -166,6 +176,7 @@ test('Local emulator completes collection, deposit and manual access through pro
   const opening = pending.find((c: { type: string }) => c.type === 'ADMIN_OPEN');
   await acknowledge(opening.id);
   await telemetry('ADMIN_OPEN', 5, 'OPEN_COMMANDED', 100);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByLabel('I confirm the closing area is clear.').check();
   await page.getByRole('button', { name: 'Request door closure' }).click();
   const close = (
@@ -178,7 +189,7 @@ test('Local emulator completes collection, deposit and manual access through pro
   expect(locker.occupancy).toBe('OCCUPIED');
   expect(locker.studentId).toBe('TEST001');
   expect(locker.busy).toBe(false);
-  await expect(studentPage.locator('.physical .badge')).toHaveText('occupied');
+  await expect(studentPage.locator('.physical .badge')).toHaveText('Occupied');
   await studentContext.close();
   await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'TEST001', exact: true })).toBeVisible();
@@ -193,7 +204,7 @@ async function login(page: Page) {
 }
 test('Student lookup, real-time updates, six lockers and public privacy', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Cloud connected', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search parcels' })).toBeEnabled();
   await expect(page.locator('.locker')).toHaveCount(6);
   await expect(page.locator('.placeholder')).toHaveCount(5);
   await expect(page.locator('.brand img')).toBeVisible();
@@ -225,13 +236,15 @@ test('Student lookup, real-time updates, six lockers and public privacy', async 
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
   await page.context().setOffline(true);
-  await expect(page.getByText('Parcel information is temporarily unavailable.')).toBeVisible();
+  await expect(
+    page.getByText('Parcel search is currently unavailable. Please check again later.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Search parcels' })).toBeDisabled();
   await page.context().setOffline(false);
-  await expect(page.getByText('Cloud connected', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search parcels' })).toBeEnabled();
   await firebaseAdmin().database.ref('state/public/initialized').set(false);
   await expect(
-    page.getByText('Parcel records are awaiting initial synchronization.'),
+    page.getByText('Parcel search is currently unavailable. Please check again later.'),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Search parcels' })).toBeDisabled();
 });
@@ -258,21 +271,22 @@ test('Administrator navigation, pending registration, history, settings and logo
 }) => {
   await login(page);
   await expect(page.getByRole('button', { name: 'Deposit parcel', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Manual access', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Open locker 01', exact: true })).toBeDisabled();
   await expect(page.locator('input[type=range]')).toHaveCount(0);
-  await expect(page.getByText('No command requests yet.')).toBeVisible();
+  await expect(page.locator('.summary-grid')).toBeVisible();
   await page.screenshot({
     path: `../artifacts/admin-lockers-${test.info().project.name}.png`,
     fullPage: true,
   });
   await page.getByRole('link', { name: 'Students', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Student directory' })).toBeVisible();
+  await page.getByText('Register student card', { exact: true }).click();
   await page.getByLabel('Student name', { exact: true }).fill('New Test Student');
   await page.getByLabel('Student ID', { exact: true }).fill('TEST002');
   await page.getByLabel('Card UID', { exact: true }).fill('11:22:33:44');
   await page.getByRole('button', { name: 'Register student', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'New Test Student', exact: true })).toBeVisible();
-  await expect(page.getByRole('cell', { name: /PENDING DEVICE SYNC/ })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('11223344');
   await page.screenshot({
     path: `../artifacts/admin-students-${test.info().project.name}.png`,

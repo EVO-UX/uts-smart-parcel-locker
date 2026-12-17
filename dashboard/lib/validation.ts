@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hardwareCommandTypes } from './model';
 const safeId = z
   .string()
   .trim()
@@ -7,10 +8,16 @@ export const studentIdSchema = z
   .string()
   .trim()
   .regex(/^[A-Za-z0-9_-]{3,40}$/, 'Use 3–40 letters, numbers, underscores or hyphens.');
+const cardUid = z.string().max(40)
+  .transform((s) => s.replace(/[ :\-]/g, '').toUpperCase())
+  .refine(
+    (s) => /^(?:[0-9A-F]{8}|[0-9A-F]{14}|[0-9A-F]{20})$/.test(s),
+    'Use an actual 4, 7 or 10-byte hexadecimal card UID.',
+  );
 export const commandSchema = z
   .object({
     requestId: z.uuid(),
-    type: z.enum(['DEPOSIT', 'ADMIN_OPEN', 'ADMIN_CLOSE', 'RECONCILE', 'SYNC_STUDENTS']),
+    type: z.enum(['DEPOSIT', 'ADMIN_OPEN', 'ADMIN_CLOSE', 'RECONCILE', 'SYNC_STUDENTS', ...hardwareCommandTypes]),
     lockerId: z.literal(1),
     studentId: studentIdSchema.optional(),
     reason: z.string().trim().min(3).max(500).optional(),
@@ -21,14 +28,11 @@ export const registrationSchema = z
   .object({
     fullName: z.string().trim().min(2).max(100),
     studentId: studentIdSchema,
-    uid: z
-      .string()
-      .transform((s) => s.replace(/[ :\-]/g, '').toUpperCase())
-      .refine(
-        (s) => /^(?:[0-9A-F]{8}|[0-9A-F]{14}|[0-9A-F]{20})$/.test(s),
-        'Use an actual 4, 7 or 10-byte hexadecimal card UID.',
-      ),
+    uid: cardUid,
   })
+  .strict();
+export const collectionStartSchema = z
+  .object({ requestId: z.uuid(), studentId: studentIdSchema, parcelId: safeId, cardUid: cardUid.optional() })
   .strict();
 export const studentUpdateSchema = z
   .object({
@@ -59,14 +63,30 @@ const telemetryFields = {
   servoTargetAngle: z.union([z.literal(0), z.literal(100), z.null()]),
   confirmationElapsedMs: z.number().int().min(0).max(5000),
   recoveryRequired: z.boolean(),
+  manualControlOnly: z.boolean().optional(),
+  cloudRfidCollection: z.boolean().optional(),
+  hardwareDiagnostics: z.boolean().optional(),
+  recoveryAvailable: z.boolean().optional(),
+  offlinePickup: z.boolean().optional(),
+  readerOnline: z.boolean().optional(),
+  rfidTestActive: z.boolean().optional(),
+  rfidTestScans: z.number().int().nonnegative().optional(),
+  rfidTestLastVerified: z.boolean().optional(),
+  servoMoving: z.boolean().optional(),
+  servoCalibrated: z.boolean().optional(),
+  servoFault: z.string().max(80).nullable().optional(),
+  depositStudentId: studentIdSchema.optional(),
   error: z.string().max(200).optional(),
+};
+const deviceMetadata = {
+  firmwareVersion: z.string().max(80).optional(),
+  boardModel: z.string().max(80).optional(),
 };
 export const telemetrySchema = z
   .object({
     ...telemetryFields,
     sequence: z.number().int().positive(),
-    firmwareVersion: z.string().max(80).optional(),
-    boardModel: z.string().max(80).optional(),
+    ...deviceMetadata,
     wifiRssi: z.number().int().min(-127).max(0).optional(),
   })
   .strict()
@@ -88,14 +108,18 @@ export const eventSchema = z
       'MANUAL_COMPLETED',
       'STUDENTS_SYNCED',
       'RECONCILED',
+      'DIAGNOSTIC_COMPLETED',
     ]),
     commandId: z.uuid().optional(),
+    collectionRequestId: z.uuid().optional(),
+    pickupPermitId: z.uuid().optional(),
     parcelId: safeId.optional(),
     studentId: studentIdSchema.optional(),
     studentVersions: z.record(safeId, z.number().int().positive()).optional(),
     deviceOccurredAt: z.number().int().positive().optional(),
     confirmationMs: z.number().int().min(0).max(60000),
     ...telemetryFields,
+    ...deviceMetadata,
   })
   .strict();
 export type CommandInput = z.infer<typeof commandSchema>;

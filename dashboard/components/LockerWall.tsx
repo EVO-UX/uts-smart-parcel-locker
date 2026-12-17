@@ -1,6 +1,6 @@
 'use client';
-import { detected, isOnline, telemetryFresh, type Locker, type PublicLocker } from '@/lib/model';
-const label = (text: string) => text.toLowerCase().replaceAll('_', ' ');
+import { isOnline, telemetryFresh, type Locker, type PublicLocker } from '@/lib/model';
+
 export function LockerWall({
   lockers,
   now,
@@ -8,6 +8,10 @@ export function LockerWall({
   highlight = [],
   onAction,
   canOperate = false,
+  manualOnly = false,
+  canDeposit = !manualOnly,
+  previewOpen = false,
+  onClose,
 }: {
   lockers: (Locker | PublicLocker)[];
   now: number;
@@ -15,20 +19,22 @@ export function LockerWall({
   highlight?: number[];
   onAction?: (type: 'DEPOSIT' | 'ADMIN_OPEN', id: number) => void;
   canOperate?: boolean;
+  manualOnly?: boolean;
+  canDeposit?: boolean;
+  previewOpen?: boolean;
+  onClose?: () => void;
 }) {
   return (
     <div className="locker-grid">
       {lockers.map((locker) => {
         const privateLocker = 'busy' in locker ? locker : null;
-        const opened = ['OPENING', 'OPEN_COMMANDED'].includes(locker.door);
+        const status =
+          locker.occupancy === 'OCCUPIED'
+            ? 'Occupied'
+            : locker.occupancy === 'VACANT'
+              ? 'Vacant'
+              : 'Not available';
         const fresh = telemetryFresh(locker.telemetryAt, now) && isOnline(heartbeat, now);
-        const present = fresh
-          ? privateLocker
-            ? detected(privateLocker)
-            : 'parcelDetected' in locker
-              ? locker.parcelDetected
-              : null
-          : null;
         const disabled =
           !canOperate ||
           !fresh ||
@@ -37,89 +43,59 @@ export function LockerWall({
           privateLocker.operation !== 'IDLE' ||
           privateLocker.recoveryRequired ||
           Boolean(privateLocker.error) ||
+          (manualOnly && locker.occupancy !== 'VACANT') ||
           !['VACANT', 'OCCUPIED'].includes(locker.occupancy);
+        const number = String(locker.id).padStart(2, '0');
         return (
           <article
             className={`locker ${locker.physical ? 'physical' : 'placeholder'} ${highlight.includes(locker.id) ? 'match' : ''}`}
             key={locker.id}
-            aria-label={`Locker ${String(locker.id).padStart(2, '0')}, ${label(locker.occupancy)}`}
+            aria-label={`Locker ${number}, ${status}`}
           >
             <div className="locker-top">
-              <span>{locker.physical ? 'PHYSICAL LOCKER' : 'FUTURE EXPANSION'}</span>
-              <span className={`badge ${locker.occupancy.toLowerCase()}`}>
-                {label(locker.occupancy)}
-              </span>
+              <span>Locker {number}</span>
+              <span className={`badge ${locker.occupancy.toLowerCase()}`}>{status}</span>
             </div>
-            <div className={`cavity ${opened ? 'open' : ''}`}>
-              <div className="cavity-inner">
-                {present === true ? (
-                  <div className="parcel">
-                    <span>UTS</span>
-                    <b>PARCEL</b>
-                  </div>
-                ) : (
-                  <span className="cavity-empty">
-                    {present === false ? 'No parcel detected' : 'Detection unknown'}
-                  </span>
-                )}
-              </div>
+            <div
+              className={`cavity ${['OPENING', 'OPEN_COMMANDED'].includes(locker.door) ? 'open' : ''}`}
+            >
               <div className={`locker-door ${locker.occupancy.toLowerCase()}`}>
                 <span className="vent" />
                 <div className="door-label">
                   <span>LOCKER</span>
-                  <strong>{String(locker.id).padStart(2, '0')}</strong>
+                  <strong>{number}</strong>
                   <span className="door-caption">
-                    {locker.physical
-                      ? (privateLocker?.receiverName ?? 'UTS Parcel Station')
-                      : 'Not connected'}
+                    {privateLocker?.receiverName ??
+                      (locker.occupancy === 'OCCUPIED' ? 'Ready for collection' : '')}
                   </span>
                 </div>
                 <span className="handle" />
                 <span className="keyhole" />
               </div>
             </div>
-            <div className="locker-foot">
-              <div>
-                <b>
-                  {locker.physical ? 'Locker 01' : 'Locker ' + String(locker.id).padStart(2, '0')}
-                </b>
-                <small>
-                  {locker.physical
-                    ? fresh
-                      ? 'Hardware report current'
-                      : 'Awaiting current hardware report'
-                    : 'Demonstration placeholder'}
-                </small>
-              </div>
-              {locker.physical && (
-                <span className="door-command">
-                  {locker.door === 'UNKNOWN' ? 'Door command unknown' : label(locker.door)}
-                </span>
-              )}
-            </div>
-            {privateLocker && locker.physical && (
-              <div className="locker-assignment">
-                <span>
-                  Recorded parcels <b>{privateLocker.parcelCount}</b>
-                </span>
-                <span>{privateLocker.studentId ?? 'No receiver assigned'}</span>
-              </div>
-            )}
-            {onAction && locker.physical && (
+            {onAction && (
               <div className="actions">
-                <button
-                  disabled={disabled || locker.occupancy !== 'VACANT'}
-                  onClick={() => onAction('DEPOSIT', locker.id)}
-                >
-                  Deposit parcel
-                </button>
-                <button
-                  className="secondary"
-                  disabled={disabled}
-                  onClick={() => onAction('ADMIN_OPEN', locker.id)}
-                >
-                  Manual access
-                </button>
+                {locker.physical && locker.occupancy === 'VACANT' && !previewOpen && canDeposit && (
+                  <button disabled={disabled} onClick={() => onAction('DEPOSIT', locker.id)}>
+                    Deposit parcel
+                  </button>
+                )}
+                {locker.physical &&
+                locker.operation === 'ADMIN_OPEN' &&
+                locker.door === 'OPEN_COMMANDED' &&
+                onClose ? (
+                  <button disabled={!previewOpen && !canOperate} onClick={onClose}>
+                    Close door
+                  </button>
+                ) : (
+                  <button
+                    disabled={!locker.physical || (disabled && !previewOpen)}
+                    aria-label={`Open locker ${number}`}
+                    onClick={() => onAction('ADMIN_OPEN', locker.id)}
+                  >
+                    Open locker
+                  </button>
+                )}
               </div>
             )}
           </article>

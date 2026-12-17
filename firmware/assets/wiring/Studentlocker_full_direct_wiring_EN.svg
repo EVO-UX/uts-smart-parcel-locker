@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="2650" viewBox="0 0 3200 2650">
+<title>UTS SmartBox - Complete Point-to-Point Wiring, English</title>
+<rect x="0" y="0" width="3200" height="2650" fill="#F4F7FC" stroke="#F4F7FC" stroke-width="2" rx="8"/>
+<text x="70" y="73" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="51" font-weight="700" fill="#172B4D" text-anchor="start">UTS SmartBox | Complete Point-to-Point Wiring</text>
+<text x="70" y="124" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="400" fill="#52657D" text-anchor="start">Actual 30-pin board: component side facing you, antenna UP, USB ports DOWN. Every power, ground and signal wire is shown.</text>
+<text x="70" y="172" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#85500A" text-anchor="start">Disconnect power before wiring. Dots connect; gaps at crossings do not. Wire colors are guides; follow pin names.</text>
+<rect x="1300" y="450" width="600" height="1290" fill="#172B32" stroke="#101D25" stroke-width="3" rx="8"/>
+<rect x="1380" y="468" width="440" height="90" fill="#242E30" stroke="#71818A" stroke-width="2" rx="8"/>
+<polyline points="1400,540 1400,485 1432,485 1432,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1464,540 1464,485 1496,485 1496,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1528,540 1528,485 1560,485 1560,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1592,540 1592,485 1624,485 1624,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1656,540 1656,485 1688,485 1688,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1720,540 1720,485 1752,485 1752,540" fill="none" stroke="#8FA2A7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1600" y="432" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#172B4D" text-anchor="middle">ANTENNA UP</text>
+<rect x="1450" y="600" width="300" height="560" fill="#C9D0D1" stroke="#8F9FA4" stroke-width="3" rx="8"/>
+<text x="1600" y="840" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="34" font-weight="700" fill="#172B4D" text-anchor="middle">ESP32-C6</text>
+<text x="1600" y="894" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#172B4D" text-anchor="middle">WROOM-1 / N8</text>
+<text x="1600" y="970" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="24" font-weight="400" fill="#52657D" text-anchor="middle">Photo pin layout</text>
+<rect x="1450" y="1430" width="100" height="70" fill="#B9C2C5" stroke="#71818A" stroke-width="2" rx="8"/>
+<text x="1500" y="1475" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#172B4D" text-anchor="middle">BOOT</text>
+<rect x="1650" y="1430" width="100" height="70" fill="#B9C2C5" stroke="#71818A" stroke-width="2" rx="8"/>
+<text x="1700" y="1475" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#172B4D" text-anchor="middle">RST</text>
+<rect x="1370" y="1660" width="140" height="100" fill="#C7CCD0" stroke="#6E7E8A" stroke-width="3" rx="8"/>
+<rect x="1690" y="1660" width="140" height="100" fill="#C7CCD0" stroke="#6E7E8A" stroke-width="3" rx="8"/>
+<text x="1440" y="1720" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#172B4D" text-anchor="middle">COM</text>
+<text x="1760" y="1720" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#172B4D" text-anchor="middle">USB</text>
+<rect x="1286" y="586" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="610" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">GND A</text>
+<rect x="1286" y="656" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="680" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">3V3</text>
+<rect x="1286" y="726" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="750" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">RST</text>
+<text x="1325" y="778" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="start">NC</text>
+<rect x="1286" y="796" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="820" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">4</text>
+<text x="1325" y="848" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="start">NC</text>
+<rect x="1286" y="866" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="890" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">5</text>
+<text x="1325" y="918" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="start">NC</text>
+<rect x="1286" y="936" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="960" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">6</text>
+<rect x="1286" y="1006" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1030" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">7</text>
+<rect x="1286" y="1076" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1100" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">0</text>
+<rect x="1286" y="1146" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1170" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">1</text>
+<rect x="1286" y="1216" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1240" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">8</text>
+<text x="1325" y="1268" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="start">NC</text>
+<rect x="1286" y="1286" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1310" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">10</text>
+<rect x="1286" y="1356" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1380" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">11</text>
+<rect x="1286" y="1426" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1450" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">12</text>
+<text x="1325" y="1478" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="16" font-weight="400" fill="#9BAEBB" text-anchor="start">USB reserved</text>
+<rect x="1286" y="1496" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1520" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="start">13</text>
+<text x="1325" y="1548" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="16" font-weight="400" fill="#9BAEBB" text-anchor="start">USB reserved</text>
+<rect x="1286" y="1566" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1325" y="1590" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="start">5V</text>
+<rect x="1886" y="586" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="610" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="end">GND</text>
+<text x="1875" y="638" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="end">Spare / NC</text>
+<rect x="1886" y="656" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="680" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">2</text>
+<rect x="1886" y="726" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="750" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">3</text>
+<rect x="1886" y="796" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="820" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">TX/16</text>
+<rect x="1886" y="866" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="890" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="end">RX</text>
+<text x="1875" y="918" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="end">NC</text>
+<rect x="1886" y="936" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="960" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="end">15</text>
+<text x="1875" y="988" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="end">NC</text>
+<rect x="1886" y="1006" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1030" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">23</text>
+<rect x="1886" y="1076" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1100" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">22</text>
+<rect x="1886" y="1146" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1170" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">21</text>
+<rect x="1886" y="1216" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1240" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">20</text>
+<rect x="1886" y="1286" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1310" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">19</text>
+<rect x="1886" y="1356" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1380" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">18</text>
+<rect x="1886" y="1426" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1450" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="end">9</text>
+<text x="1875" y="1478" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="end">NC</text>
+<rect x="1886" y="1496" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1520" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#F2F6FA" text-anchor="end">GND B</text>
+<rect x="1886" y="1566" width="28" height="28" fill="#D4AF58" stroke="#B08D3A" stroke-width="2" rx="8"/>
+<text x="1875" y="1590" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="29" font-weight="700" fill="#A6B6C1" text-anchor="end">5V</text>
+<text x="1875" y="1618" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9BAEBB" text-anchor="end">Spare / NC</text>
+<rect x="200" y="430" width="400" height="650" fill="#FFFFFF" stroke="#9DD7D0" stroke-width="3" rx="8"/>
+<text x="230" y="480" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="33" font-weight="700" fill="#007A5E" text-anchor="start">RC522 RFID</text>
+<text x="230" y="520" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#C21878" text-anchor="start">3.3V</text>
+<text x="230" y="580" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#475569" text-anchor="start">GND</text>
+<text x="570" y="660" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#007A5E" text-anchor="end">SCK</text>
+<text x="570" y="740" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#188B7A" text-anchor="end">MOSI</text>
+<text x="570" y="820" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#3C7F32" text-anchor="end">SDA / CS</text>
+<text x="570" y="900" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#718013" text-anchor="end">RST</text>
+<text x="570" y="980" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#0C687B" text-anchor="end">MISO</text>
+<text x="230" y="1045" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="24" font-weight="700" fill="#52657D" text-anchor="start">IRQ: NC</text>
+<rect x="200" y="1260" width="400" height="710" fill="#FFFFFF" stroke="#A7C2F7" stroke-width="3" rx="8"/>
+<text x="230" y="1310" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="32" font-weight="700" fill="#2563EB" text-anchor="start">ST7735S TFT</text>
+<text x="230" y="1360" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#C21878" text-anchor="start">VDD</text>
+<text x="230" y="1430" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#C21878" text-anchor="start">BLK*</text>
+<text x="230" y="1500" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#475569" text-anchor="start">GND</text>
+<text x="570" y="1550" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#2563EB" text-anchor="end">SCK / CLK</text>
+<text x="570" y="1630" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#007CB8" text-anchor="end">SDA / MOSI</text>
+<text x="570" y="1710" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#3156B5" text-anchor="end">SC / CS</text>
+<text x="570" y="1790" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#4457DB" text-anchor="end">DC / A0</text>
+<text x="570" y="1870" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#256898" text-anchor="end">RST / RES</text>
+<text x="230" y="1935" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="400" fill="#52657D" text-anchor="start">1.8 in | 128 x 160</text>
+<rect x="2650" y="450" width="380" height="440" fill="#FFFFFF" stroke="#F3C98C" stroke-width="3" rx="8"/>
+<text x="2680" y="505" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="32" font-weight="700" fill="#D97706" text-anchor="start">Positional Servo</text>
+<text x="2680" y="549" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="26" font-weight="400" fill="#52657D" text-anchor="start">SG90 / MG90S</text>
+<text x="3000" y="610" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#DC2626" text-anchor="end">Red: 5V</text>
+<text x="3000" y="690" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#475569" text-anchor="end">Brown: GND</text>
+<text x="2680" y="750" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="24" font-weight="700" fill="#D97706" text-anchor="start">Orange / yellow: Signal</text>
+<text x="2680" y="840" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="400" fill="#52657D" text-anchor="start">Signal to GPIO3</text>
+<rect x="2650" y="990" width="380" height="500" fill="#FFFFFF" stroke="#C7B5F3" stroke-width="3" rx="8"/>
+<text x="2680" y="1040" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="33" font-weight="700" fill="#7C3AED" text-anchor="start">HC-SR04</text>
+<text x="2680" y="1100" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#7C3AED" text-anchor="start">ECHO</text>
+<text x="2680" y="1170" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#7C3AED" text-anchor="start">TRIG</text>
+<text x="3000" y="1270" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#DC2626" text-anchor="end">VCC: 5V</text>
+<text x="3000" y="1350" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#475569" text-anchor="end">GND</text>
+<text x="2680" y="1445" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="21" font-weight="700" fill="#52657D" text-anchor="start">ECHO requires a voltage divider</text>
+<rect x="2650" y="1600" width="380" height="410" fill="#FFFFFF" stroke="#86CBA7" stroke-width="3" rx="8"/>
+<text x="2680" y="1650" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#15803D" text-anchor="start">HW-479 RGB LED</text>
+<text x="2680" y="1710" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#15803D" text-anchor="start">G : GREEN</text>
+<text x="2680" y="1780" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#B91C1C" text-anchor="start">R : RED</text>
+<text x="3000" y="1850" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="28" font-weight="700" fill="#475569" text-anchor="end">- : GND</text>
+<text x="2680" y="1900" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#52657D" text-anchor="start">B : NC / not connected</text>
+<text x="2680" y="1935" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="21" font-weight="400" fill="#52657D" text-anchor="start">RED: occupied / open blink</text>
+<text x="2680" y="1970" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="21" font-weight="400" fill="#52657D" text-anchor="start">GREEN: vacant (steady)</text>
+<polyline points="1300,950 760,950 760,650 600,650" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,950 760,950 760,650 600,650" fill="none" stroke="#007A5E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1020 820,1020 820,730 600,730" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1020 820,1020 820,730 600,730" fill="none" stroke="#188B7A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1300 880,1300 880,810 600,810" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1300 880,1300 880,810 600,810" fill="none" stroke="#3C7F32" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1370 940,1370 940,890 600,890" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1370 940,1370 940,890 600,890" fill="none" stroke="#718013" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,670 2010,670 2010,380 1000,380 1000,970 600,970" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,670 2010,670 2010,380 1000,380 1000,970 600,970" fill="none" stroke="#0C687B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,740 2650,740" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,740 2650,740" fill="none" stroke="#D97706" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1020 1990,1020 1990,1700 2650,1700" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1020 1990,1020 1990,1700 2650,1700" fill="none" stroke="#15803D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,810 2050,810 2050,1770 2650,1770" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,810 2050,810 2050,1770 2650,1770" fill="none" stroke="#B91C1C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1090 1120,1090 1120,1540 600,1540" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1090 1120,1090 1120,1540 600,1540" fill="none" stroke="#2563EB" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1160 1060,1160 1060,1620 600,1620" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1160 1060,1160 1060,1620 600,1620" fill="none" stroke="#007CB8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1370 2260,1370 2260,2140 680,2140 680,1700 600,1700" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1370 2260,1370 2260,2140 680,2140 680,1700 600,1700" fill="none" stroke="#3156B5" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1300 2320,1300 2320,2210 740,2210 740,1780 600,1780" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1300 2320,1300 2320,2210 740,2210 740,1780 600,1780" fill="none" stroke="#4457DB" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1230 2380,1230 2380,2280 800,2280 800,1860 600,1860" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1230 2380,1230 2380,2280 800,2280 800,1860 600,1860" fill="none" stroke="#256898" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1160 2650,1160" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1160 2650,1160" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1090 2100,1090" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1090 2100,1090" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2650,1090 2440,1090" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2650,1090 2440,1090" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2360,1090 2100,1090" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2360,1090 2100,1090" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2100,1090 2100,1000" fill="none" stroke="#F4F7FC" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2100,1090 2100,1000" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,600 1250,600 1250,220 30,220 30,1490" fill="none" stroke="#F4F7FC" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,600 1250,600 1250,220 30,220 30,1490" fill="none" stroke="#475569" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,570 30,570" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,570 30,570" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,1490 30,1490" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,1490 30,1490" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1510 1930,1510 1930,2330 3150,2330 3150,220 2100,220" fill="none" stroke="#F4F7FC" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1900,1510 1930,1510 1930,2330 3150,2330 3150,220 2100,220" fill="none" stroke="#475569" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,680 3150,680" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,680 3150,680" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,1340 3150,1340" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,1340 3150,1340" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,1840 3150,1840" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3030,1840 3150,1840" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2100,920 2100,220" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="2100,920 2100,220" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1600" y="1210" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#DEE6E9" text-anchor="middle">GND A + GND B</text>
+<text x="1600" y="1242" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="20" font-weight="400" fill="#BACBD0" text-anchor="middle">Internally common</text>
+<polyline points="1300,670 1210,670 1210,300 70,300 70,1420" fill="none" stroke="#F4F7FC" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,670 1210,670 1210,300 70,300 70,1420" fill="none" stroke="#C21878" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,510 200,510" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,510 200,510" fill="none" stroke="#C21878" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1350 200,1350" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1350 200,1350" fill="none" stroke="#C21878" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1420 200,1420" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1420 200,1420" fill="none" stroke="#C21878" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1580 1180,1580 1180,2400 3090,2400 3090,600" fill="none" stroke="#F4F7FC" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1300,1580 1180,1580 1180,2400 3090,2400 3090,600" fill="none" stroke="#DC2626" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3090,600 3030,600" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3090,600 3030,600" fill="none" stroke="#DC2626" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3090,1260 3030,1260" fill="none" stroke="#F4F7FC" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="3090,1260 3030,1260" fill="none" stroke="#DC2626" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2360" y="1075" width="80" height="30" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3" rx="8"/>
+<rect x="2085" y="920" width="30" height="80" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3" rx="8"/>
+<text x="2400" y="1060" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#7C3AED" text-anchor="middle">R1</text>
+<text x="2135" y="1040" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#7C3AED" text-anchor="start">R2</text>
+<text x="2170" y="900" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="26" font-weight="700" fill="#7C3AED" text-anchor="start">Divider midpoint -&gt; GPIO22</text>
+<text x="2170" y="940" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="400" fill="#52657D" text-anchor="start">Keep the existing R1 / R2 divider</text>
+<text x="2170" y="978" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="400" fill="#52657D" text-anchor="start">Resistor values not verified</text>
+<text x="1370" y="200" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#475569" text-anchor="start">Two GND return groups; both ESP GND pins are common inside the board</text>
+<text x="170" y="200" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#475569" text-anchor="start">A: RFID + TFT</text>
+<text x="170" y="350" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#475569" text-anchor="start">A: 3 connected terminals</text>
+<text x="2200" y="265" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#475569" text-anchor="start">B: Servo + HC-SR04 + LED + R2</text>
+<text x="2500" y="2300" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="23" font-weight="700" fill="#475569" text-anchor="start">B: 5 connected terminals</text>
+<text x="460" y="284" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#C21878" text-anchor="start">3.3V: RC522 and TFT only</text>
+<text x="1650" y="2378" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#DC2626" text-anchor="start">5V: servo red wire + HC-SR04 VCC</text>
+<rect x="1400" y="1850" width="500" height="170" fill="#FFFFFF" stroke="#8FACDA" stroke-width="3" rx="8"/>
+<text x="1650" y="1915" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="33" font-weight="700" fill="#172B4D" text-anchor="middle">Computer / Power Bank</text>
+<text x="1650" y="1960" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="25" font-weight="700" fill="#52657D" text-anchor="middle">One source only | 5V USB output</text>
+<polyline points="1650,1850 1650,1810 1760,1810 1760,1760" fill="none" stroke="#F4F7FC" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1650,1850 1650,1810 1760,1810 1760,1760" fill="none" stroke="#172B4D" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1748,1780 1760,1760 1772,1780" fill="none" stroke="#172B4D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200" cy="510" r="7" fill="#C21878"/>
+<circle cx="200" cy="570" r="7" fill="#475569"/>
+<circle cx="1300" cy="950" r="7" fill="#007A5E"/>
+<circle cx="600" cy="650" r="7" fill="#007A5E"/>
+<circle cx="1300" cy="1020" r="7" fill="#188B7A"/>
+<circle cx="600" cy="730" r="7" fill="#188B7A"/>
+<circle cx="1300" cy="1300" r="7" fill="#3C7F32"/>
+<circle cx="600" cy="810" r="7" fill="#3C7F32"/>
+<circle cx="1300" cy="1370" r="7" fill="#718013"/>
+<circle cx="600" cy="890" r="7" fill="#718013"/>
+<circle cx="1900" cy="670" r="7" fill="#0C687B"/>
+<circle cx="600" cy="970" r="7" fill="#0C687B"/>
+<circle cx="1900" cy="740" r="7" fill="#D97706"/>
+<circle cx="2650" cy="740" r="7" fill="#D97706"/>
+<circle cx="1900" cy="1020" r="7" fill="#15803D"/>
+<circle cx="2650" cy="1700" r="7" fill="#15803D"/>
+<circle cx="1900" cy="810" r="7" fill="#B91C1C"/>
+<circle cx="2650" cy="1770" r="7" fill="#B91C1C"/>
+<circle cx="1300" cy="1090" r="7" fill="#2563EB"/>
+<circle cx="600" cy="1540" r="7" fill="#2563EB"/>
+<circle cx="1300" cy="1160" r="7" fill="#007CB8"/>
+<circle cx="600" cy="1620" r="7" fill="#007CB8"/>
+<circle cx="1900" cy="1370" r="7" fill="#3156B5"/>
+<circle cx="600" cy="1700" r="7" fill="#3156B5"/>
+<circle cx="1900" cy="1300" r="7" fill="#4457DB"/>
+<circle cx="600" cy="1780" r="7" fill="#4457DB"/>
+<circle cx="1900" cy="1230" r="7" fill="#256898"/>
+<circle cx="600" cy="1860" r="7" fill="#256898"/>
+<circle cx="1900" cy="1160" r="7" fill="#7C3AED"/>
+<circle cx="2650" cy="1160" r="7" fill="#7C3AED"/>
+<circle cx="1900" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2100" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2650" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2440" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2360" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2100" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2100" cy="1090" r="7" fill="#7C3AED"/>
+<circle cx="2100" cy="1000" r="7" fill="#7C3AED"/>
+<circle cx="1300" cy="600" r="7" fill="#475569"/>
+<circle cx="30" cy="1490" r="7" fill="#475569"/>
+<circle cx="200" cy="570" r="7" fill="#475569"/>
+<circle cx="30" cy="570" r="7" fill="#475569"/>
+<circle cx="200" cy="1490" r="7" fill="#475569"/>
+<circle cx="30" cy="1490" r="7" fill="#475569"/>
+<circle cx="1900" cy="1510" r="7" fill="#475569"/>
+<circle cx="2100" cy="220" r="7" fill="#475569"/>
+<circle cx="3030" cy="680" r="7" fill="#475569"/>
+<circle cx="3150" cy="680" r="7" fill="#475569"/>
+<circle cx="3030" cy="1340" r="7" fill="#475569"/>
+<circle cx="3150" cy="1340" r="7" fill="#475569"/>
+<circle cx="3030" cy="1840" r="7" fill="#475569"/>
+<circle cx="3150" cy="1840" r="7" fill="#475569"/>
+<circle cx="2100" cy="920" r="7" fill="#475569"/>
+<circle cx="2100" cy="220" r="7" fill="#475569"/>
+<circle cx="1300" cy="670" r="7" fill="#C21878"/>
+<circle cx="70" cy="1420" r="7" fill="#C21878"/>
+<circle cx="70" cy="510" r="7" fill="#C21878"/>
+<circle cx="200" cy="510" r="7" fill="#C21878"/>
+<circle cx="70" cy="1350" r="7" fill="#C21878"/>
+<circle cx="200" cy="1350" r="7" fill="#C21878"/>
+<circle cx="70" cy="1420" r="7" fill="#C21878"/>
+<circle cx="200" cy="1420" r="7" fill="#C21878"/>
+<circle cx="1300" cy="1580" r="7" fill="#DC2626"/>
+<circle cx="3090" cy="600" r="7" fill="#DC2626"/>
+<circle cx="3090" cy="600" r="7" fill="#DC2626"/>
+<circle cx="3030" cy="600" r="7" fill="#DC2626"/>
+<circle cx="3090" cy="1260" r="7" fill="#DC2626"/>
+<circle cx="3030" cy="1260" r="7" fill="#DC2626"/>
+<circle cx="1650" cy="1850" r="7" fill="#172B4D"/>
+<circle cx="1760" cy="1760" r="7" fill="#172B4D"/>
+<circle cx="2100" cy="1090" r="10" fill="#7C3AED"/>
+<circle cx="30" cy="570" r="10" fill="#475569"/>
+<circle cx="30" cy="1490" r="10" fill="#475569"/>
+<circle cx="3150" cy="680" r="10" fill="#475569"/>
+<circle cx="3150" cy="1340" r="10" fill="#475569"/>
+<circle cx="3150" cy="1840" r="10" fill="#475569"/>
+<circle cx="2100" cy="220" r="10" fill="#475569"/>
+<circle cx="70" cy="510" r="10" fill="#C21878"/>
+<circle cx="70" cy="1350" r="10" fill="#C21878"/>
+<circle cx="70" cy="1420" r="10" fill="#C21878"/>
+<circle cx="3090" cy="600" r="10" fill="#DC2626"/>
+<circle cx="3090" cy="1260" r="10" fill="#DC2626"/>
+<text x="70" y="2490" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="#172B4D" text-anchor="start">Follow peripheral pin LABELS. Module terminal placement in this drawing is schematic, not the physical header order.</text>
+<text x="70" y="2538" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="26" font-weight="400" fill="#52657D" text-anchor="start">* Direct BLK-to-3.3V requires onboard backlight current limiting. Keep 3.3V and 5V separate. Never connect raw ECHO directly to GPIO22.</text>
+<text x="70" y="2586" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="26" font-weight="400" fill="#52657D" text-anchor="start">NC = not connected. USB-reserved pins stay free. GPIO2 connects to RFID MISO; GPIO3 connects to the servo signal.</text>
+<text x="70" y="2630" font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="24" font-weight="400" fill="#52657D" text-anchor="start">Based on the user photo: 2026-12-08 18:53:14 | Firmware 2.0.7 | Disconnect all power before wiring.</text>
+</svg>

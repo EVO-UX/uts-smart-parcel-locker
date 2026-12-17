@@ -1,5 +1,6 @@
 'use client';
 import { ADMIN_USERNAME } from '@/lib/admin-identity';
+import { newRequestId } from '@/lib/request-id';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -9,6 +10,7 @@ import { adminApi, logout, useSession } from './Providers';
 import { useNow, usePrivateData } from '@/hooks/useCloud';
 import {
   DEVICE_ID,
+  canReceiveDeposit,
   detected,
   emptyLocker,
   isOnline,
@@ -16,14 +18,22 @@ import {
   malaysiaTime,
   telemetryFresh,
   type CommandType,
+  type HardwareCommandType,
   type PrivateData,
   type Student,
 } from '@/lib/model';
 type Operation = { type: CommandType; requestId: string };
+const hardwareActions = [
+  ['TEST_RFID', 'Test RFID (10 minutes)'],
+  ['TEST_LED', 'Test LED'],
+  ['TEST_TFT', 'Preview TFT'],
+  ['TEST_SERVO', 'Test Servo'],
+  ['RESET_SERVO', 'Reset Servo'],
+] as const satisfies readonly (readonly [HardwareCommandType, string])[];
 export function AdminDashboard({ tab }: { tab: string }) {
   const session = useSession(),
     router = useRouter(),
-    { data, status } = usePrivateData(session.admin),
+    { data, status, refreshPreviewLogs } = usePrivateData(session.admin, session.preview),
     now = useNow();
   const [operation, setOperation] = useState<Operation | null>(null),
     [receiverQuery, setReceiverQuery] = useState(''),
@@ -31,23 +41,78 @@ export function AdminDashboard({ tab }: { tab: string }) {
     [message, setMessage] = useState(''),
     [error, setError] = useState(''),
     [areaClear, setAreaClear] = useState(false),
+    [servoAreaClear, setServoAreaClear] = useState(false),
+    [recoveryClosed, setRecoveryClosed] = useState(false),
+    [lastTestId, setLastTestId] = useState<string>(),
     [historyQuery, setHistoryQuery] = useState(''),
     [activityQuery, setActivityQuery] = useState('');
   const operationDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!session.loading && !session.admin) router.replace('/admin/login');
-  }, [session.loading, session.admin, router]);
+    if (!session.loading && !session.admin && !session.preview) router.replace('/admin/login');
+  }, [session.loading, session.admin, session.preview, router]);
   const l = data.lockers[lockerKey(1)] ?? emptyLocker(1);
   const online = isOnline(data.device.lastHeartbeatAt, now);
   const fresh = telemetryFresh(l.telemetryAt, now);
   const connected = online && fresh && status === 'ready';
   const allow = session.integrationEnabled && connected;
+  const manualOnly = data.device.manualControlOnly === true;
   const students = Object.values(data.students ?? {}),
     commands = Object.values(data.commands ?? {}).sort((a, b) => b.createdAt - a.createdAt);
-  function choose(type: CommandType) {
-    setOperation({ type, requestId: crypto.randomUUID() });
-    setReceiverQuery('');
+  const depositRecipients = students.filter((student) => canReceiveDeposit(student, data.device));
+  const testReady = allow && !session.preview && data.device.hardwareDiagnostics === true &&
+    !l.busy && !l.recoveryRequired && !data.device.recoveryRequired && !l.error &&
+    l.door === 'CLOSED_COMMANDED' && l.operation === 'IDLE' && l.occupancy === 'VACANT' &&
+    detected(l) === false;
+  const lastTest = lastTestId ? data.commands?.[lastTestId] : undefined;
+  const latestRecovery = commands.find((c) => c.type === 'RECONCILE');
+  const activeRecovery = latestRecovery &&
+    ['PENDING', 'ACCEPTED', 'IN_PROGRESS'].includes(latestRecovery.status);
+  async function clearLockerError() {
+    setBusy(true);
     setError('');
+    try {
+      await adminApi('commands', {
+        requestId: newRequestId(), type: 'RECONCILE', lockerId: 1,
+        areaClear: recoveryClosed, reason: 'Operator confirmed the physical door is closed.',
+      });
+      setRecoveryClosed(false);
+      setMessage('Recovery requested. Waiting for locker confirmation.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not clear the locker error.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function runHardwareTest(type: HardwareCommandType) {
+    setBusy(true);
+    setError('');
+    try {
+      const needsConfirmation = type === 'TEST_SERVO' || type === 'RESET_SERVO';
+      const result = await adminApi('commands', {
+        requestId: newRequestId(),
+        type,
+        lockerId: 1,
+        ...(needsConfirmation ? { areaClear: servoAreaClear } : {}),
+      });
+      setLastTestId(result.id);
+      setServoAreaClear(false);
+      setMessage('Request sent. Waiting for the locker.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to request the hardware test.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function choose(type: CommandType) {
+    if (manualOnly && !['ADMIN_OPEN', 'ADMIN_CLOSE', 'DEPOSIT'].includes(type)) {
+      setError('This firmware currently supports manual access and deposits for the configured recipient.');
+      return;
+    }
+    setOperation({ type, requestId: newRequestId() });
+    setReceiverQuery('');
+    setAreaClear(false);
+    setError('');
+    operationDialog.current?.querySelector('form')?.reset();
     operationDialog.current?.showModal();
   }
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -57,15 +122,46 @@ export function AdminDashboard({ tab }: { tab: string }) {
     setError('');
     const f = new FormData(event.currentTarget);
     try {
+      if (session.preview) {
+        const reason = String(f.get('reason') ?? '').trim();
+        if (operation.type === 'ADMIN_OPEN' && reason.length < 3)
+          throw new Error('Enter a reason of at least 3 characters.');
+        if (!['ADMIN_OPEN', 'ADMIN_CLOSE'].includes(operation.type))
+          throw new Error('This action needs a connected device.');
+        const response = await fetch('/api/preview/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requestId: operation.requestId,
+            type: operation.type,
+            ...(operation.type === 'ADMIN_CLOSE' ? { areaClear } : { reason }),
+          }),
+        });
+        const entry = await response.json();
+        if (!response.ok) throw new Error(entry.error ?? 'Could not save the reason.');
+        await refreshPreviewLogs();
+        setMessage(
+          operation.type === 'ADMIN_CLOSE'
+            ? 'Close recorded in the local preview. Parcel assignment preserved.'
+            : 'Reason saved to the activity log. Preview request only.',
+        );
+        operationDialog.current?.close();
+        setOperation(null);
+        return;
+      }
       const result = await adminApi('commands', {
         ...operation,
         lockerId: 1,
         ...(operation.type === 'DEPOSIT'
           ? { studentId: f.get('studentId') }
-          : { reason: f.get('reason') }),
+          : operation.type === 'ADMIN_CLOSE'
+            ? { areaClear }
+            : { reason: f.get('reason') }),
       });
       setMessage(
-        `Request ${result.id.slice(0, 8)}: ${result.status.toLowerCase()}. Waiting for the device; no hardware result has been confirmed.`,
+        result.status === 'COMPLETED'
+          ? 'Operation completed.'
+          : 'Request sent. Waiting for the locker.',
       );
       operationDialog.current?.close();
       setOperation(null);
@@ -80,7 +176,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
     setError('');
     try {
       const result = await adminApi('commands', {
-        requestId: crypto.randomUUID(),
+        requestId: newRequestId(),
         type: 'ADMIN_CLOSE',
         lockerId: 1,
         areaClear,
@@ -93,25 +189,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
       setBusy(false);
     }
   }
-  async function syncStudents() {
-    setBusy(true);
-    setError('');
-    try {
-      await adminApi('commands', {
-        requestId: crypto.randomUUID(),
-        type: 'SYNC_STUDENTS',
-        lockerId: 1,
-      });
-      setMessage(
-        'Student synchronization requested. Registrations remain pending until the device confirms their versions.',
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to synchronize.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (!session.admin)
+  if (!session.admin && !session.preview)
     return (
       <>
         <Header admin />
@@ -131,22 +209,21 @@ export function AdminDashboard({ tab }: { tab: string }) {
         <section className="admin-head">
           <div className="admin-brand">
             <div>
-              <span className="eyebrow">UTS PARCEL MANAGEMENT</span>
               <h2>Admin Dashboard</h2>
-              <p>Welcome, {ADMIN_USERNAME}</p>
+              {!session.preview && <p>Welcome, {ADMIN_USERNAME}</p>}
             </div>
             <div className="admin-account">
-              <span className={`connection ${online ? 'connected' : ''}`}>
-                {online ? 'Device online' : 'Device offline'}
-              </span>
-              <button
-                className="light-button"
-                onClick={() => {
-                  void logout().then(() => router.replace('/admin/login'));
-                }}
-              >
-                Log out
-              </button>
+              {session.preview && <span className="badge">Local preview</span>}
+              {!session.preview && (
+                <button
+                  className="light-button"
+                  onClick={() => {
+                    void logout().then(() => router.replace('/admin/login'));
+                  }}
+                >
+                  Log out
+                </button>
+              )}
             </div>
           </div>
           <nav className="admin-tabs" aria-label="Administrator navigation">
@@ -162,19 +239,11 @@ export function AdminDashboard({ tab }: { tab: string }) {
             ))}
           </nav>
         </section>
-        {!session.integrationEnabled && (
-          <div className="notice info">
-            <b>Dashboard development phase</b>
-            <span>
-              ESP connection is reserved for the later phase. Hardware controls stay disabled until
-              commissioning is complete.
-            </span>
-          </div>
-        )}
         {status === 'error' && (
           <div className="notice error" role="alert">
-            The protected database connection failed. Displayed values may be stale. Check Firebase
-            setup and administrator authorization.
+            {session.preview
+              ? 'Could not load the local activity log. Please refresh.'
+              : 'Could not load the latest records. Please refresh.'}
           </div>
         )}
         {status === 'loading' && (
@@ -197,131 +266,57 @@ export function AdminDashboard({ tab }: { tab: string }) {
         )}
         {tab === 'lockers' && (
           <>
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">LIVE PARCEL OPERATIONS</span>
-                <h2>Locker management</h2>
-                <p>Manage assignments and monitor reported hardware state.</p>
-              </div>
-            </div>
             <div className="summary-grid">
-              <Summary value="6" label="Locker slots" />
-              <Summary value="1" label="Physical locker" />
-              <Summary value={l.occupancy === 'VACANT' ? '1' : '0'} label="Vacant physical" />
-              <Summary value={l.occupancy === 'OCCUPIED' ? '1' : '0'} label="Occupied physical" />
-              <Summary value={String(l.parcelCount)} label="Recorded active parcels" />
+              <Summary value={String(Object.keys(data.lockers).length)} label="Slots" />
+              <Summary
+                value={String(
+                  Object.values(data.lockers).filter((locker) => locker.occupancy === 'VACANT')
+                    .length,
+                )}
+                label="Vacant"
+              />
+              <Summary
+                value={String(
+                  Object.values(data.lockers).filter((locker) => locker.occupancy === 'OCCUPIED')
+                    .length,
+                )}
+                label="Occupied"
+              />
             </div>
             <LockerWall
               lockers={Object.values(data.lockers).sort((a, b) => a.id - b.id)}
               now={now}
               heartbeat={data.device.lastHeartbeatAt}
               canOperate={allow}
+              manualOnly={manualOnly}
+              canDeposit={depositRecipients.length > 0}
+              previewOpen={session.preview}
+              onClose={() => choose('ADMIN_CLOSE')}
               onAction={(type) => choose(type)}
             />
-            <LivePanel data={data} now={now} />
-            {l.operation === 'ADMIN_OPEN' && (
-              <section className="panel">
-                <h3>Manual access</h3>
-                <p>
-                  Existing parcel ownership remains recorded. Finish your inspection before
-                  requesting closure.
-                </p>
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={areaClear}
-                    onChange={(e) => setAreaClear(e.target.checked)}
-                  />
-                  I confirm the closing area is clear.
-                </label>
-                <button disabled={!allow || !areaClear || busy} onClick={() => void closeDoor()}>
-                  Request door closure
-                </button>
-              </section>
-            )}
-            {(l.occupancy === 'DISCREPANCY' || l.occupancy === 'UNKNOWN' || l.recoveryRequired) && (
-              <section className="panel">
-                <h3>Reconciliation required</h3>
-                <p>
-                  Confirm the local assignment and sensor reading at the physical locker.
-                  Reconciliation preserves recorded ownership and requires matching device evidence.
-                </p>
-                <button
-                  className="secondary"
-                  disabled={!allow || l.busy}
-                  onClick={() => choose('RECONCILE')}
-                >
-                  Request reconciliation
-                </button>
-              </section>
-            )}
-            <section className="panel">
-              <h3>Command requests</h3>
-              <p className="muted">
-                Latest 50 requests. Acceptance and completion are separate states.
+            {manualOnly && (
+              <p>
+                {data.device.depositStudentId
+                  ? data.device.cloudRfidCollection
+                    ? 'Use Deposit for the configured recipient. Students collect by tapping their card at Locker 01.'
+                    : 'Remote deposits are available for the configured recipient.'
+                  : 'Remote testing supports opening and closing an empty Locker 01.'}
               </p>
-              {commands.length ? (
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Request</th>
-                        <th>Operation</th>
-                        <th>Status</th>
-                        <th>Requested (MYT)</th>
-                        <th>Device result</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {commands.map((c) => (
-                        <tr key={c.id}>
-                          <td>
-                            <code title={c.id}>{c.id.slice(0, 8)}</code>
-                          </td>
-                          <td>{c.type.replaceAll('_', ' ')}</td>
-                          <td>
-                            <span className="badge">
-                              {c.status === 'PENDING' && now >= c.expiresAt
-                                ? 'Expired — awaiting cloud update'
-                                : c.status}
-                            </span>
-                          </td>
-                          <td>{malaysiaTime(c.createdAt)}</td>
-                          <td>
-                            {c.error ??
-                              (c.completedAt ? malaysiaTime(c.completedAt) : 'Not confirmed')}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <Empty text="No command requests yet." />
-              )}
-            </section>
+            )}
           </>
         )}
         {tab === 'students' && (
           <>
             <div className="section-heading">
-              <div>
-                <span className="eyebrow">REGISTERED IDENTITIES</span>
-                <h2>Student management</h2>
-                <p>
-                  Card credentials are private. The device must confirm each authorization update.
-                </p>
-              </div>
-              <button
-                className="secondary"
-                disabled={!allow || busy || l.busy}
-                onClick={() => void syncStudents()}
-              >
-                Sync device cache
-              </button>
+              <h2>Students</h2>
             </div>
-            <StudentRegistration onMessage={setMessage} />
-            <section className="panel">
+            <details className="student-registration">
+              <summary>Register student card</summary>
+              <fieldset className="preview-fieldset" disabled={session.preview}>
+                <StudentRegistration onMessage={setMessage} />
+              </fieldset>
+            </details>
+            <section className="panel student-directory">
               <h3>Student directory</h3>
               {students.length ? (
                 <div className="table-scroll">
@@ -342,7 +337,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
                           key={s.studentId}
                           student={s}
                           count={l.studentId === s.studentId ? l.parcelCount : 0}
-                          busy={l.busy}
+                          busy={l.busy || session.preview}
                           onMessage={setMessage}
                         />
                       ))}
@@ -350,7 +345,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
                   </table>
                 </div>
               ) : (
-                <Empty text="No students imported. Import Law's confirmed firmware identity during setup; no RFID UID has been invented." />
+                <Empty text="No students registered yet." />
               )}
             </section>
           </>
@@ -358,15 +353,11 @@ export function AdminDashboard({ tab }: { tab: string }) {
         {tab === 'history' && (
           <>
             <div className="section-heading">
-              <div>
-                <span className="eyebrow">SYSTEM RECORDS</span>
-                <h2>History and activity</h2>
-                <p>Actual cloud requests and device-confirmed transactions.</p>
-              </div>
+              <h2>History</h2>
             </div>
             <section className="panel">
               <h3>Collection history</h3>
-              <label htmlFor="history-search">Search the latest 50 completed collections</label>
+              <label htmlFor="history-search">Search collections</label>
               <input
                 id="history-search"
                 placeholder="Name, student ID, parcel ID or locker"
@@ -435,7 +426,7 @@ export function AdminDashboard({ tab }: { tab: string }) {
             </section>
             <section className="panel">
               <h3>Activity log</h3>
-              <label htmlFor="activity-search">Filter the latest 50 events</label>
+              <label htmlFor="activity-search">Search activity</label>
               <input
                 id="activity-search"
                 placeholder="Activity, reason or actor"
@@ -480,13 +471,124 @@ export function AdminDashboard({ tab }: { tab: string }) {
         )}
         {tab === 'settings' && (
           <>
+            <section className="panel">
+              <h3>Card access</h3>
+              <button
+                disabled={!allow || busy || l.busy || session.preview || manualOnly}
+                onClick={async () => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await adminApi('commands', {
+                      requestId: newRequestId(),
+                      type: 'SYNC_STUDENTS',
+                      lockerId: 1,
+                    });
+                    setMessage('Card access update requested. Waiting for the device.');
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : 'Could not update card access.');
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Update card access
+              </button>
+            </section>
             <div className="section-heading">
-              <div>
-                <span className="eyebrow">SYSTEM INFORMATION</span>
-                <h2>Settings and device status</h2>
-                <p>Read-only configuration for the supervised prototype.</p>
-              </div>
+              <h2>Settings</h2>
             </div>
+            <LivePanel data={data} now={now} />
+            <section className="panel">
+              <h3>Hardware tests</h3>
+              <dl className="detail-list">
+                <Detail label="RFID reader" value={
+                  connected && data.device.readerOnline !== undefined
+                    ? data.device.readerOnline ? 'Online' : 'Offline'
+                    : 'No live reading'
+                } />
+                <Detail label="Ultrasonic distance" value={
+                  !connected ? 'No live reading' : l.distanceValid && l.distanceCm !== null
+                    ? `${l.distanceCm.toFixed(2)} cm` : 'Invalid echo'
+                } />
+                <Detail label="Servo" value={
+                  connected && data.device.servoCalibrated !== undefined
+                    ? data.device.servoMoving ? 'Moving' : data.device.servoCalibrated ? 'Ready' : 'Calibration required'
+                    : 'No live reading'
+                } />
+                <Detail label="Servo error" value={
+                  connected && data.device.hardwareDiagnostics
+                    ? (data.device.servoFault?.replaceAll('_', ' ') ?? 'None reported')
+                    : 'No live reading'
+                } />
+                {connected && data.device.rfidTestScans !== undefined && (
+                  <Detail label={data.device.rfidTestActive ? 'RFID test running' : 'Last RFID test'}
+                    value={`${data.device.rfidTestScans} scans${data.device.rfidTestLastVerified === undefined
+                      ? '' : data.device.rfidTestLastVerified ? ' · Last card verified' : ' · Last card unverified'}`} />
+                )}
+              </dl>
+              <p>Tests require Locker 01 to be closed and empty. RFID test scans are read-only.</p>
+              <label className="checkbox">
+                <input type="checkbox" checked={servoAreaClear}
+                  onChange={(e) => setServoAreaClear(e.target.checked)} />
+                I confirm the door is closed, the locker is empty and the door area is clear.
+              </label>
+              <div className="actions">
+                {hardwareActions.map(([type, label]) => {
+                  const servo = type === 'TEST_SERVO' || type === 'RESET_SERVO';
+                  return <button key={type} className="secondary"
+                    disabled={!testReady || busy || (servo && (!servoAreaClear ||
+                      !data.device.servoCalibrated || data.device.servoMoving))}
+                    onClick={() => void runHardwareTest(type)}>{label}</button>;
+                })}
+              </div>
+              <p className="muted">Reset Servo stops PWM and restores the calibrated closed reference after your confirmation.</p>
+              {lastTest && (
+                <p role="status">{hardwareActions.find(([type]) => type === lastTest.type)?.[1]}{' '}
+                  {lastTest.status.replaceAll('_', ' ').toLowerCase()}
+                  {lastTest.error ? `. ${lastTest.error}` : ''}</p>
+              )}
+            </section>
+            {l.operation === 'ADMIN_OPEN' && (
+              <section className="panel">
+                <h3>Manual access</h3>
+                <p>
+                  Existing parcel ownership remains recorded. Finish your inspection before
+                  requesting closure.
+                </p>
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={areaClear}
+                    onChange={(e) => setAreaClear(e.target.checked)}
+                  />
+                  I confirm the closing area is clear.
+                </label>
+                <button disabled={!allow || !areaClear || busy} onClick={() => void closeDoor()}>
+                  Request door closure
+                </button>
+              </section>
+            )}
+            {(l.recoveryRequired || l.error || latestRecovery) && (
+              <section className="panel">
+                <h3>Locker recovery</h3>
+                <Detail label="Locker error" value={l.error ?? 'None reported'} />
+                <p>Clear Error preserves the parcel record and keeps the servo stopped. The locker checks that the sensor agrees with the recorded contents.</p>
+                <label className="checkbox">
+                  <input type="checkbox" checked={recoveryClosed}
+                    onChange={(e) => setRecoveryClosed(e.target.checked)} />
+                  I checked that the physical door is fully closed.
+                </label>
+                <button className="secondary"
+                  disabled={!allow || !data.device.recoveryAvailable || l.operation !== 'RECOVERY_REQUIRED' ||
+                    !recoveryClosed || activeRecovery || busy}
+                  onClick={() => void clearLockerError()}>Clear Error</button>
+                {l.recoveryRequired && !data.device.recoveryAvailable &&
+                  <p>Check the reader and sensor, or inspect the interrupted operation at the locker.</p>}
+                {latestRecovery && <p role="status">Recovery {latestRecovery.status.toLowerCase()}
+                  {latestRecovery.error ? `. ${latestRecovery.error}` : ''}</p>}
+              </section>
+            )}
             <div className="settings-grid">
               <section className="panel">
                 <h3>Device information</h3>
@@ -547,7 +649,9 @@ export function AdminDashboard({ tab }: { tab: string }) {
                 <dl className="detail-list">
                   <Detail
                     label="Database connection"
-                    value={status === 'ready' ? 'Connected' : status}
+                    value={
+                      session.preview ? 'Not connected' : status === 'ready' ? 'Connected' : status
+                    }
                   />
                   <Detail
                     label="Hardware integration"
@@ -599,9 +703,21 @@ export function AdminDashboard({ tab }: { tab: string }) {
                 ? 'Deposit parcel'
                 : operation?.type === 'RECONCILE'
                   ? 'Reconcile locker'
-                  : 'Manual access'}
+                  : operation?.type === 'ADMIN_CLOSE'
+                    ? 'Close door'
+                    : 'Open locker'}
             </h2>
-            {operation?.type === 'DEPOSIT' ? (
+            {operation?.type === 'ADMIN_CLOSE' ? (
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={areaClear}
+                  onChange={(e) => setAreaClear(e.target.checked)}
+                  required
+                />
+                I confirm the closing area is clear.
+              </label>
+            ) : operation?.type === 'DEPOSIT' ? (
               <>
                 <label htmlFor="receiver-query">Receiver name</label>
                 <input
@@ -612,12 +728,10 @@ export function AdminDashboard({ tab }: { tab: string }) {
                 />
                 <label htmlFor="receiver">Confirm student name and ID</label>
                 <select id="receiver" name="studentId" required defaultValue="">
-                  <option value="">Select a synchronized student</option>
-                  {students
+                  <option value="">Select a recipient</option>
+                  {depositRecipients
                     .filter(
-                      (s) =>
-                        s.registrationStatus === 'ACTIVE' &&
-                        s.fullName.toLowerCase().includes(receiverQuery.toLowerCase()),
+                      (s) => s.fullName.toLowerCase().includes(receiverQuery.toLowerCase()),
                     )
                     .map((s) => (
                       <option key={s.studentId} value={s.studentId}>
@@ -625,6 +739,10 @@ export function AdminDashboard({ tab }: { tab: string }) {
                       </option>
                     ))}
                 </select>
+                <small className="muted">
+                  When the door opens, place the parcel within 8 cm of the sensor.
+                  The door closes after five seconds of continuous detection.
+                </small>
               </>
             ) : (
               <>
@@ -639,9 +757,11 @@ export function AdminDashboard({ tab }: { tab: string }) {
                   maxLength={500}
                   placeholder="e.g. Maintenance inspection"
                 />
-                <p className="muted">
-                  Recorded ownership remains unchanged until a validated transaction is completed.
-                </p>
+                {session.preview && (
+                  <small className="muted">
+                    Records a local request only. No hardware is connected.
+                  </small>
+                )}
               </>
             )}
             {error && (
@@ -650,12 +770,28 @@ export function AdminDashboard({ tab }: { tab: string }) {
               </p>
             )}
             <div className="actions">
-              <button disabled={busy || !allow}>
+              <button
+                disabled={
+                  busy ||
+                  (operation?.type === 'ADMIN_CLOSE' && !areaClear) ||
+                  (!allow &&
+                    !(
+                      session.preview &&
+                      ['ADMIN_OPEN', 'ADMIN_CLOSE'].includes(operation?.type ?? '')
+                    ))
+                }
+              >
                 {busy
                   ? 'Submitting…'
                   : operation?.type === 'RECONCILE'
                     ? 'Request reconciliation'
-                    : 'Confirm & open door'}
+                    : operation?.type === 'ADMIN_CLOSE'
+                      ? 'Close door'
+                      : operation?.type === 'ADMIN_OPEN'
+                        ? session.preview
+                          ? 'Record request'
+                          : 'Open locker'
+                        : 'Confirm & open door'}
               </button>
               <button
                 type="button"
@@ -781,11 +917,7 @@ function StudentRegistration({ onMessage }: { onMessage: (text: string) => void 
   }
   return (
     <form className="panel" onSubmit={register}>
-      <h3>Register student card</h3>
-      <p className="muted">
-        Use the actual registered card UID. New registrations remain pending until confirmed by
-        ESP32.
-      </p>
+      <h3>New student</h3>
       <div className="form-grid">
         <div>
           <label htmlFor="full-name">Student name</label>
@@ -856,7 +988,7 @@ function StudentRow({
   }
   return (
     <tr>
-      <td>
+      <td data-label="Student">
         {editing ? (
           <input
             aria-label={`New name for ${s.fullName}`}
@@ -873,14 +1005,19 @@ function StudentRow({
           </small>
         )}
       </td>
-      <td>{s.studentId}</td>
-      <td>{s.cardMask}</td>
-      <td>
-        <span className="badge">{s.registrationStatus.replaceAll('_', ' ')}</span>
-        <small>Version {s.version}</small>
+      <td data-label="Student ID">{s.studentId}</td>
+      <td data-label="Card UID">{s.cardMask}</td>
+      <td data-label="Status">
+        <span className="badge">
+          {s.registrationStatus === 'PENDING_DEVICE_SYNC'
+            ? 'Pending'
+            : s.registrationStatus === 'ACTIVE'
+              ? 'Active'
+              : 'Disabled'}
+        </span>
       </td>
-      <td>{count}</td>
-      <td>
+      <td data-label="Active parcels">{count}</td>
+      <td data-label="Actions">
         <div className="actions">
           {editing ? (
             <>

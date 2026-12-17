@@ -1,0 +1,6 @@
+idf_component_register(SRCS "servo_control.c" INCLUDE_DIRS "." REQUIRES esp_driver_ledc esp_driver_gpio esp_timer esp_driver_usb_serial_jtag vfs)
+set(SERVO_OUTPUT_GPIO "23" CACHE STRING "Servo test output: GPIO3 or GPIO23")
+if(NOT SERVO_OUTPUT_GPIO MATCHES "^(3|23)$")
+    message(FATAL_ERROR "Use GPIO3 or GPIO23. GPIO12/13 are reserved for the active USB connection.")
+endif()
+target_compile_definitions(${COMPONENT_LIB} PRIVATE SERVO_OUTPUT_GPIO=${SERVO_OUTPUT_GPIO})

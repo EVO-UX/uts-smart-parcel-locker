@@ -22,3 +22,12 @@ artifacts-*.json
 .secrets/
 dashboard/identity-import.json
 dashboard/hardware-state-import.json
+firmware/**/build/
+firmware/**/logs/
+firmware/**/__pycache__/
+firmware/test/output/
+firmware/main/locker_private.h
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/**/*.log
+firmware/**/*.exe

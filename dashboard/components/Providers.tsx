@@ -8,6 +8,7 @@ type Session = {
   admin: boolean;
   integrationEnabled: boolean;
   error: string;
+  preview: boolean;
 };
 const configured = Boolean(
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
@@ -21,10 +22,17 @@ const initial: Session = {
   admin: false,
   integrationEnabled: false,
   error: '',
+  preview: false,
 };
 const AuthContext = createContext(initial);
-export function Providers({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState(initial);
+export function Providers({
+  children,
+  preview = false,
+}: {
+  children: ReactNode;
+  preview?: boolean;
+}) {
+  const [session, setSession] = useState({ ...initial, preview });
   useEffect(() => {
     const client = firebaseClient();
     if (!client) return;
@@ -52,6 +60,7 @@ export function Providers({ children }: { children: ReactNode }) {
               admin: true,
               integrationEnabled: data.integrationEnabled === true,
               error: '',
+              preview: false,
             });
         } catch (error) {
           if (current === revision)
@@ -61,6 +70,7 @@ export function Providers({ children }: { children: ReactNode }) {
               admin: false,
               integrationEnabled: false,
               error: error instanceof Error ? error.message : 'Unable to verify session.',
+              preview: false,
             });
         }
       },

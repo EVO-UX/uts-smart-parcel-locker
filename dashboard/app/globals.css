@@ -1237,7 +1237,7 @@ dialog::backdrop {
   .searchbar button {
     padding: 10px 12px;
   }
-  .searchbar button span {
+  .searchbar > button span {
     display: none;
   }
   .hero-hint {
@@ -1497,5 +1497,464 @@ dialog::backdrop {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Compact parcel lookup and touch-friendly navigation. */
+.header-inner {
+  min-height: 90px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.brand img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  flex: none;
+}
+.preview-note {
+  color: #536b7f;
+  font-size: 0.78rem;
+  margin: 0 0 14px;
+}
+.admin-main > .preview-note {
+  margin-top: 16px;
+}
+.preview-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.compact-guide {
+  margin: 0 0 22px;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f6fbff;
+  gap: 18px;
+}
+.compact-guide > div {
+  align-items: center;
+}
+.compact-guide p {
+  margin-top: 2px;
+}
+.parcel-search {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 16px;
+}
+.parcel-search h2 {
+  font-size: 1.5rem;
+}
+.parcel-search .searchbar {
+  margin-top: 14px;
+  max-width: none;
+  padding: 0;
+  gap: 10px;
+  box-shadow: none;
+  background: transparent;
+}
+.parcel-search .searchbar input {
+  border: 1px solid #a8c9e3;
+  min-height: 48px;
+  font-size: 1rem;
+}
+.parcel-search .searchbar > button {
+  flex: none;
+  min-height: 48px;
+}
+.search-input-wrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.name-suggestions {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px #102a4326;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.name-suggestions button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 12px;
+  width: 100%;
+  text-align: left;
+  color: var(--navy);
+  background: white;
+  padding: 12px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.name-suggestions button:hover:enabled,
+.name-suggestions button[aria-selected='true'] {
+  background: #e3f2fd;
+  box-shadow: none;
+}
+.name-suggestions small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.search-availability {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.student-locker-heading {
+  margin: 24px 0 14px;
+}
+.student-locker-heading h2 {
+  font-size: 1.3rem;
+  margin: 0;
+}
+.student-main .locker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.student-main .cavity {
+  height: 178px;
+}
+.student-main .locker-top {
+  justify-content: flex-end;
+  flex-direction: row;
+}
+.student-main .locker-top > span:first-child {
+  display: none;
+}
+.student-main .door-label strong {
+  font-size: 3rem;
+}
+.student-main .door-caption {
+  font-size: 0.75rem;
+}
+.student-main .locker {
+  padding: 10px;
+}
+.student-main .locker-door.occupied {
+  background: #ffd79b;
+  border-color: #eabb72;
+}
+.student-main .locker.match {
+  box-shadow: 0 0 0 3px #1976c9;
+}
+.locker-foot b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .header-inner {
+    padding: 10px 16px;
+    gap: 8px;
+  }
+  .brand {
+    gap: 10px;
+  }
+  .brand img {
+    width: 48px;
+    height: 48px;
+    border-radius: 9px;
+  }
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+  .brand .eyebrow {
+    font-size: 0.48rem;
+  }
+  .nav-link {
+    min-height: 44px;
+  }
+  .student-main {
+    padding-top: 16px;
+  }
+  .compact-guide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 8px;
+    margin-bottom: 14px;
+  }
+  .compact-guide > div {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  .compact-guide h3 {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+  .compact-guide p {
+    display: none;
+  }
+  .guide-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .parcel-search {
+    padding: 16px;
+  }
+  .parcel-search h2 {
+    font-size: 1.3rem;
+  }
+  .parcel-search .searchbar {
+    gap: 7px;
+  }
+  .parcel-search .searchbar input {
+    padding: 12px 10px;
+  }
+  .parcel-search .searchbar > button {
+    padding: 10px 13px;
+    font-size: 0.9rem;
+  }
+  .name-suggestions button {
+    font-size: 0.9rem;
+  }
+  .student-main .locker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .student-main .cavity {
+    height: 148px;
+  }
+  .student-main .door-label strong {
+    font-size: 2.6rem;
+  }
+  .student-main .door-caption {
+    font-size: 0.67rem;
+  }
+  .student-main .locker {
+    padding: 8px;
+  }
+  .student-main .badge {
+    font-size: 0.65rem;
+  }
+  .admin-main .locker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-main .locker.physical {
+    grid-column: 1 / -1;
+  }
+  .admin-main .placeholder .cavity {
+    height: 148px;
+  }
+  .admin-main .locker-assignment {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .admin-main .locker .actions button {
+    min-height: 44px;
+  }
+  .admin-main .locker-foot b {
+    font-size: 1rem;
+  }
+  .admin-tabs a {
+    min-height: 44px;
+    padding-inline: 7px;
+  }
+}
+/* Admin uses the same compact locker dimensions as the student dashboard. */
+.admin-head {
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid var(--border);
+  padding: 20px 22px 0;
+}
+.admin-brand {
+  align-items: center;
+}
+.admin-brand h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+.admin-brand p {
+  color: var(--muted);
+}
+.admin-tabs {
+  margin-top: 14px;
+}
+.admin-tabs a {
+  color: var(--muted);
+}
+.admin-tabs a.active {
+  color: #1266ad;
+  background: #e3f2fd;
+  border-bottom-color: #1e88e5;
+}
+.admin-main .summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0;
+}
+.admin-main .summary-card:last-child {
+  grid-column: auto;
+}
+.admin-main .locker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.admin-main .locker.physical {
+  grid-column: auto;
+}
+.admin-main .locker {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.admin-main .cavity,
+.admin-main .placeholder .cavity {
+  height: 178px;
+  flex: none;
+}
+.admin-main .locker-top {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+.admin-main .locker-top > span:first-child {
+  display: none;
+}
+.admin-main .door-label strong {
+  font-size: 3rem;
+}
+.admin-main .door-caption {
+  font-size: 0.75rem;
+}
+.admin-main .locker-door.occupied {
+  background: #ffd79b;
+  border-color: #eabb72;
+}
+.admin-main .locker .actions {
+  margin-top: 10px;
+  gap: 6px;
+}
+.admin-main .locker .actions button {
+  min-height: 44px;
+  padding: 9px;
+}
+.student-registration {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0 18px;
+}
+.student-registration > summary {
+  padding: 13px 0;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 48px;
+}
+.student-registration .panel {
+  border: 0;
+  padding: 8px 0 18px;
+  margin: 0;
+}
+.operation-modal small {
+  display: block;
+  margin-top: 8px;
+}
+@media (min-width: 1250px) {
+  .admin-main {
+    max-width: 1040px;
+  }
+}
+@media (max-width: 650px) {
+  .admin-head {
+    padding: 16px 14px 0;
+  }
+  .admin-brand {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .admin-brand h2 {
+    font-size: 1.2rem;
+  }
+  .admin-tabs a {
+    padding: 10px 7px;
+  }
+  .admin-main .locker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .admin-main .locker {
+    padding: 8px;
+  }
+  .admin-main .cavity,
+  .admin-main .placeholder .cavity {
+    height: 148px;
+  }
+  .admin-main .door-label strong {
+    font-size: 2.6rem;
+  }
+  .admin-main .door-caption {
+    font-size: 0.67rem;
+  }
+  .admin-main .locker .actions button {
+    font-size: 0.76rem;
+    padding: 8px 5px;
+  }
+}
+@media (max-width: 650px) {
+  .student-directory .table-scroll {
+    overflow: visible;
+  }
+  .student-directory table,
+  .student-directory tbody {
+    display: block;
+  }
+  .student-directory thead {
+    display: none;
+  }
+  .student-directory tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .student-directory td {
+    display: block;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .student-directory td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.72rem;
+    margin-bottom: 3px;
+  }
+  .student-directory td:first-child {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .student-directory td:first-child::before,
+  .student-directory td:last-child::before {
+    display: none;
+  }
+  .student-directory td:last-child {
+    grid-column: 1 / -1;
+  }
+  .student-directory td .actions {
+    flex-wrap: wrap;
+  }
+  .student-directory td .actions button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .admin-main .panel:not(.student-directory) .table-scroll table {
+    min-width: 620px;
   }
 }

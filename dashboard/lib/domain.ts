@@ -2,9 +2,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   emptyState,
   isOnline,
+  isHardwareCommand,
   lockerKey,
   projectPublic,
   detected,
+  canReceiveDeposit,
   telemetryFresh,
   type State,
   type Command,
@@ -17,6 +19,7 @@ import {
   telemetrySchema,
   ackSchema,
   eventSchema,
+  collectionStartSchema,
   type CommandInput,
 } from './validation';
 export class DomainError extends Error {
@@ -56,6 +59,76 @@ function physical(state: State) {
   return l;
 }
 const terminal = (c: Command) => ['COMPLETED', 'FAILED', 'REJECTED', 'EXPIRED'].includes(c.status);
+export function startCollection(
+  state: State,
+  raw: unknown,
+  now: number,
+  integrationEnabled: boolean,
+) {
+  const input = collectionStartSchema.parse(raw);
+  const p = state.private,
+    l = physical(state);
+  ensure(integrationEnabled && p.integrationEnabled, 'Hardware integration is disabled.', 503);
+  const student = p.students[input.studentId];
+  if (p.device.manualControlOnly || input.cardUid) {
+    ensure(p.device.cloudRfidCollection === true, 'This firmware does not support cloud RFID collection.');
+    ensure(
+      !p.device.manualControlOnly ||
+        p.device.depositStudentId?.toUpperCase() === input.studentId.toUpperCase(),
+      'Student is outside this device’s configured card access.',
+      403,
+    );
+    const card = input.cardUid && p.rfid[createHash('sha256').update(input.cardUid).digest('hex')];
+    ensure(card && card.uid === input.cardUid && card.studentId === input.studentId,
+      'Card is not registered to this student.', 403);
+  }
+  ensure(
+    student?.registrationStatus === 'ACTIVE' ||
+      (Boolean(input.cardUid) && student?.registrationStatus === 'PENDING_DEVICE_SYNC'),
+    'Collection requires an active registered student.',
+  );
+  const parcel = p.parcels[input.parcelId];
+  ensure(
+    parcel?.status === 'AWAITING_COLLECTION' &&
+      parcel.studentId === input.studentId &&
+      l.parcelId === parcel.id && l.studentId === input.studentId && l.parcelCount === 1,
+    'Parcel assignment does not match.',
+  );
+  if (l.collectionRequestId === input.requestId)
+    return { requestId: input.requestId, reserved: true };
+  ensure(
+    isOnline(p.device.lastHeartbeatAt, now) && telemetryFresh(l.telemetryAt, now),
+    'Fresh device telemetry is required.',
+    503,
+  );
+  ensure(
+    !l.busy &&
+      l.operation === 'IDLE' &&
+      !l.activeCommandId &&
+      !l.collectionRequestId &&
+      l.door === 'CLOSED_COMMANDED' &&
+      !l.recoveryRequired &&
+      !p.device.recoveryRequired &&
+      !l.error &&
+      l.occupancy === 'OCCUPIED' &&
+      detected(l) === true,
+    'Locker is busy or not ready for collection.',
+  );
+  student.registrationStatus = 'ACTIVE';
+  l.collectionRequestId = input.requestId;
+  l.busy = true;
+  l.operation = 'COLLECTION_OPENING';
+  audit(
+    state,
+    `collection_started_${input.requestId}`,
+    now,
+    p.device.id,
+    'COLLECTION_STARTED',
+    parcel.id,
+  );
+  projectPublic(state, now);
+  return { requestId: input.requestId, reserved: true };
+}
 export function expireCommands(state: State, now: number) {
   const l = physical(state);
   for (const c of Object.values(state.private.commands))
@@ -65,6 +138,8 @@ export function expireCommands(state: State, now: number) {
       if (l.activeCommandId === c.id) {
         l.busy = l.operation !== 'IDLE';
         delete l.activeCommandId;
+        if (c.type === 'RECONCILE' && c.interruptedCommandId && l.busy)
+          l.activeCommandId = c.interruptedCommandId;
         if (l.busy) {
           l.recoveryRequired = true;
           l.error = 'Expired request has an unresolved device operation.';
@@ -88,7 +163,8 @@ export function submitCommand(
       previous.actorId === actor &&
         previous.type === input.type &&
         previous.studentId === input.studentId &&
-        previous.reason === input.reason,
+        previous.reason === input.reason &&
+        Boolean(previous.areaClear) === Boolean(input.areaClear),
       'Request ID already used for another operation.',
     );
     return previous;
@@ -102,6 +178,48 @@ export function submitCommand(
   const l = physical(state);
   ensure(isOnline(p.device.lastHeartbeatAt, now), 'Device is offline.', 503);
   ensure(telemetryFresh(l.telemetryAt, now), 'Hardware telemetry is stale.', 503);
+  const diagnostic = isHardwareCommand(input.type);
+  const recovery = input.type === 'RECONCILE' && p.device.recoveryAvailable !== undefined;
+  const previousCommand = l.activeCommandId ? p.commands[l.activeCommandId] : undefined;
+  let interruptedCommandId: string | undefined;
+  if (recovery) {
+    ensure(input.areaClear === true, 'Confirm the physical door is fully closed.', 400);
+    ensure(p.device.recoveryAvailable && p.device.servoMoving === false &&
+      l.operation === 'RECOVERY_REQUIRED' && !l.collectionRequestId,
+      'Locker recovery is unavailable or an operation is still in progress.');
+    ensure(l.distanceValid && detected(l) === Boolean(l.parcelId) &&
+      l.parcelCount === Number(Boolean(l.parcelId)),
+      'The measured contents must match the recorded parcel count.');
+    ensure(!l.activeCommandId || (previousCommand?.status === 'FAILED' &&
+      (previousCommand.type === 'DEPOSIT' || previousCommand.type === 'RECONCILE')),
+      'An unresolved command requires local inspection.');
+    interruptedCommandId = previousCommand?.type === 'DEPOSIT'
+      ? previousCommand.id : previousCommand?.interruptedCommandId;
+  }
+  if (diagnostic) {
+    ensure(p.device.hardwareDiagnostics === true, 'Hardware testing requires supported firmware.');
+    ensure(l.occupancy === 'VACANT' && !l.parcelId && detected(l) === false,
+      'Hardware testing requires an empty locker and a valid distance reading.');
+    if (input.type === 'TEST_SERVO' || input.type === 'RESET_SERVO') {
+      ensure(input.areaClear === true, 'Confirm that the locker is closed, empty and clear.', 400);
+      ensure(p.device.servoCalibrated === true && p.device.servoMoving === false,
+        'Servo must be calibrated and stationary.');
+    }
+  }
+  if (p.device.manualControlOnly) {
+    ensure(
+      input.type === 'ADMIN_OPEN' || input.type === 'ADMIN_CLOSE' ||
+        (input.type === 'DEPOSIT' && Boolean(p.device.depositStudentId)) || diagnostic || recovery,
+      'This firmware supports manual opening and closing, configured deposits and supported tests only.',
+      409,
+    );
+    if (!recovery)
+      ensure(l.occupancy === 'VACANT' && !l.parcelId && detected(l) === false,
+        'Remote testing requires a confirmed empty locker with a valid absence reading.');
+    if (input.type === 'ADMIN_OPEN')
+      ensure(Buffer.byteLength(input.reason ?? '', 'utf8') <= 79 && !/[\x00-\x1f\x7f]/.test(input.reason ?? ''),
+        'Use a single-line reason of at most 79 UTF-8 bytes.', 400);
+  }
   if (input.type === 'ADMIN_CLOSE') {
     ensure(input.areaClear === true, 'Confirm that the closing area is clear.', 400);
     ensure(
@@ -113,8 +231,16 @@ export function submitCommand(
       opening?.type === 'ADMIN_OPEN' && opening.status === 'IN_PROGRESS',
       'No acknowledged manual opening exists.',
     );
-  } else {
-    ensure(!l.busy && l.operation === 'IDLE', 'Locker is busy or requires recovery.');
+  } else if (!recovery) {
+    ensure(
+      (!l.busy ||
+        (input.type === 'RECONCILE' &&
+          l.collectionRequestId &&
+          l.recoveryRequired &&
+          !l.activeCommandId)) &&
+        l.operation === 'IDLE',
+      'Locker is busy or requires recovery.',
+    );
     ensure(l.door === 'CLOSED_COMMANDED', 'The last reported door command must be closed.');
   }
   if (input.type !== 'RECONCILE' && input.type !== 'ADMIN_CLOSE')
@@ -131,8 +257,10 @@ export function submitCommand(
       'Locker must be vacant with a valid absence reading.',
     );
     ensure(
-      input.studentId && p.students[input.studentId]?.registrationStatus === 'ACTIVE',
-      'Choose a device-synchronized registered student.',
+      input.studentId && canReceiveDeposit(p.students[input.studentId], p.device),
+      p.device.manualControlOnly
+        ? 'Choose a recipient configured on this locker.'
+        : 'Choose a device-synchronized registered student.',
       400,
     );
   }
@@ -150,6 +278,8 @@ export function submitCommand(
   };
   if (input.studentId) command.studentId = input.studentId;
   if (input.reason) command.reason = input.reason;
+  if (input.areaClear) command.areaClear = true;
+  if (interruptedCommandId) command.interruptedCommandId = interruptedCommandId;
   p.commands[command.id] = command;
   l.busy = true;
   l.activeCommandId = command.id;
@@ -197,6 +327,9 @@ export function updateStudent(state: State, raw: unknown, actor: string, now: nu
   const s = state.private.students[input.studentId];
   ensure(s, 'Student not found.', 404);
   ensure(!physical(state).busy, 'Student changes are blocked during an operation.');
+  ensure(!Object.values(state.private.parcels).some((parcel) =>
+    parcel.studentId === s.studentId && parcel.pickupPermitId && parcel.status === 'AWAITING_COLLECTION'),
+    'Resolve the parcel already authorized for offline pickup before changing this card.');
   if (input.fullName) {
     s.fullName = input.fullName;
     for (const p of Object.values(state.private.parcels))
@@ -228,6 +361,16 @@ export function applyTelemetry(state: State, raw: unknown, now: number) {
   if (input.firmwareVersion) p.device.firmwareVersion = input.firmwareVersion;
   if (input.boardModel) p.device.boardModel = input.boardModel;
   if (input.wifiRssi !== undefined) p.device.wifiRssi = input.wifiRssi;
+  if (input.manualControlOnly !== undefined) p.device.manualControlOnly = input.manualControlOnly;
+  for (const key of ['cloudRfidCollection', 'hardwareDiagnostics', 'readerOnline', 'recoveryAvailable',
+    'rfidTestActive', 'rfidTestScans', 'rfidTestLastVerified',
+    'servoMoving', 'servoCalibrated', 'servoFault'] as const) {
+    const value = input[key];
+    if (value === undefined || value === null) delete p.device[key];
+    else Object.assign(p.device, { [key]: value });
+  }
+  if (input.depositStudentId !== undefined) p.device.depositStudentId = input.depositStudentId;
+  else if (input.manualControlOnly !== undefined) delete p.device.depositStudentId;
   Object.assign(l, {
     distanceCm: input.distanceValid ? input.distanceCm : null,
     distanceValid: input.distanceValid,
@@ -239,7 +382,7 @@ export function applyTelemetry(state: State, raw: unknown, now: number) {
     telemetryAt: now,
     error: input.error ?? null,
   });
-  l.busy = Boolean(l.activeCommandId) || input.operation !== 'IDLE';
+  l.busy = Boolean(l.activeCommandId || l.collectionRequestId) || input.operation !== 'IDLE';
   if (
     input.operation === 'IDLE' &&
     !l.activeCommandId &&
@@ -262,6 +405,14 @@ export function acknowledge(state: State, raw: unknown, now: number) {
   if (c.status === input.status) return c;
   ensure(!terminal(c), 'Command has already ended.');
   if (c.status === 'PENDING') ensure(now < c.expiresAt, 'Command expired.');
+  if (input.status === 'ACCEPTED' && c.type === 'DEPOSIT') {
+    const l = physical(state);
+    ensure(l.activeCommandId === c.id && !l.collectionRequestId && l.occupancy === 'VACANT' &&
+      !l.parcelId && l.parcelCount === 0 && l.door === 'CLOSED_COMMANDED' &&
+      l.operation === 'IDLE' && !l.recoveryRequired && !state.private.device.recoveryRequired &&
+      telemetryFresh(l.telemetryAt, now) && detected(l) === false,
+      'Locker state changed before deposit acceptance.');
+  }
   ensure(
     (c.status === 'PENDING' && ['ACCEPTED', 'REJECTED', 'FAILED'].includes(input.status)) ||
       (['ACCEPTED', 'IN_PROGRESS'].includes(c.status) &&
@@ -292,9 +443,19 @@ export function acknowledge(state: State, raw: unknown, now: number) {
 export function applyEvent(state: State, raw: unknown, now: number) {
   const e = eventSchema.parse(raw);
   const p = state.private;
-  if (p.processedEvents[e.eventId]) return { duplicate: true };
+  const permit = (parcelId: string) => {
+    const parcel = p.parcels[parcelId];
+    return parcel?.pickupPermitId && parcel.status === 'AWAITING_COLLECTION'
+      ? { pickupPermit: { parcelId, studentId: parcel.studentId, permitId: parcel.pickupPermitId } }
+      : {};
+  };
+  if (p.processedEvents[e.eventId])
+    return { duplicate: true, ...(e.type === 'DEPOSIT_COMPLETED' && e.commandId
+      ? permit(`parcel_${e.commandId}`) : {}) };
   ensure(e.sequence > p.device.lastSequence, 'Out-of-order event sequence.');
   const l = physical(state);
+  const assigned = l.parcelId ? p.parcels[l.parcelId] : undefined;
+  const localPickup = e.type === 'COLLECTION_COMPLETED' && e.pickupPermitId !== undefined;
   ensure(
     e.door === 'CLOSED_COMMANDED' &&
       e.operation === 'IDLE' &&
@@ -313,17 +474,29 @@ export function applyEvent(state: State, raw: unknown, now: number) {
       MANUAL_COMPLETED: 'ADMIN_CLOSE',
       STUDENTS_SYNCED: 'SYNC_STUDENTS',
       RECONCILED: 'RECONCILE',
+      DIAGNOSTIC_COMPLETED: undefined,
     }[e.type];
     ensure(
-      c.type === expected && l.activeCommandId === c.id,
+      (e.type === 'DIAGNOSTIC_COMPLETED' ? isHardwareCommand(c.type) : c.type === expected) &&
+        l.activeCommandId === c.id,
       'Completion does not match the active command.',
     );
+  } else if (localPickup) {
+    ensure(assigned?.pickupPermitId === e.pickupPermitId && !l.activeCommandId &&
+      !l.collectionRequestId && assigned?.id === e.parcelId && assigned?.studentId === e.studentId,
+      'Offline collection does not match the active pickup permit.');
   } else
     ensure(
-      !l.busy || l.operation.startsWith('COLLECTION_'),
-      'Collection conflicts with an administrator operation.',
+      Boolean(l.collectionRequestId) &&
+        l.collectionRequestId === e.collectionRequestId &&
+        !l.activeCommandId &&
+        l.operation.startsWith('COLLECTION_'),
+      'Collection requires its active reservation and cannot conflict with an administrator operation.',
     );
   const presence = detected(e);
+  if (e.type === 'DIAGNOSTIC_COMPLETED')
+    ensure(l.occupancy === 'VACANT' && !l.parcelId && presence === false,
+      'Diagnostic must finish with a valid empty locker reading.');
   if (['DEPOSIT_COMPLETED', 'COLLECTION_COMPLETED'].includes(e.type))
     ensure(
       e.confirmationMs >= 5000 && presence !== null,
@@ -331,7 +504,7 @@ export function applyEvent(state: State, raw: unknown, now: number) {
     );
   if (e.type === 'DEPOSIT_COMPLETED') {
     ensure(
-      c?.studentId && p.students[c.studentId]?.registrationStatus === 'ACTIVE',
+      c?.studentId && canReceiveDeposit(p.students[c.studentId], p.device),
       'Deposit student unavailable.',
     );
     ensure(
@@ -348,6 +521,9 @@ export function applyEvent(state: State, raw: unknown, now: number) {
       status: 'AWAITING_COLLECTION',
       createdAt: now,
     };
+    if (e.offlinePickup && p.students[c.studentId].registrationStatus === 'ACTIVE' &&
+        Object.values(p.rfid).some((card) => card.studentId === c.studentId))
+      p.parcels[id].pickupPermitId = c.id;
     l.parcelId = id;
     l.studentId = c.studentId;
     l.receiverName = p.students[c.studentId].fullName;
@@ -355,6 +531,10 @@ export function applyEvent(state: State, raw: unknown, now: number) {
     l.occupancy = 'OCCUPIED';
   }
   if (e.type === 'COLLECTION_COMPLETED') {
+    ensure(
+      e.studentId && p.students[e.studentId]?.registrationStatus === 'ACTIVE',
+      'Collection requires an active registered student.',
+    );
     const parcel = l.parcelId ? p.parcels[l.parcelId] : undefined;
     ensure(
       parcel &&
@@ -399,6 +579,8 @@ export function applyEvent(state: State, raw: unknown, now: number) {
     l.recoveryRequired = false;
     delete l.error;
     p.device.recoveryRequired = false;
+    if (p.device.recoveryAvailable !== undefined) p.device.recoveryAvailable = false;
+    delete l.collectionRequestId;
   }
   if (e.type === 'MANUAL_COMPLETED') {
     const opening = Object.values(p.commands)
@@ -429,6 +611,12 @@ export function applyEvent(state: State, raw: unknown, now: number) {
     telemetryAt: now,
   });
   delete l.activeCommandId;
+  if (e.type === 'COLLECTION_COMPLETED') delete l.collectionRequestId;
+  if (localPickup) {
+    l.recoveryRequired = false;
+    p.device.recoveryRequired = false;
+    delete l.error;
+  }
   p.device.lastSequence = e.sequence;
   p.device.lastHeartbeatAt = now;
   p.device.lastSyncAt = now;
@@ -436,8 +624,9 @@ export function applyEvent(state: State, raw: unknown, now: number) {
   audit(state, e.eventId, now, p.device.id, e.type, c?.reason ?? 'Device-confirmed transaction.');
   p.initialized = true;
   projectPublic(state, now);
-  return { duplicate: false };
+  return { duplicate: false, ...(e.type === 'DEPOSIT_COMPLETED' && e.commandId
+    ? permit(`parcel_${e.commandId}`) : {}) };
 }
 export function requestFingerprint(input: CommandInput) {
-  return JSON.stringify([input.type, input.studentId, input.reason]);
+  return JSON.stringify([input.type, input.studentId, input.reason, Boolean(input.areaClear)]);
 }

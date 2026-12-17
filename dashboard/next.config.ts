@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  allowedDevOrigins: [
+    '127.0.0.1',
+    ...(process.env.LOCAL_DEV_HOST ? [process.env.LOCAL_DEV_HOST] : []),
+  ],
   // Bundle the Admin SDK's ESM dependency chain for serverless runtimes
   // that disable Node's require(ESM) interoperability.
   transpilePackages: ['firebase-admin', 'jwks-rsa', 'jose'],

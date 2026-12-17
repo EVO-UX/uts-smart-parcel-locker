@@ -2,9 +2,9 @@
 
 The dashboard is a Next.js and TypeScript application based on the supplied `arctic_locker_v9.html`. It contains student parcel lookup and authenticated administrator locker, student, history and settings screens. The original HTML and project requirements are preserved unchanged.
 
-**Current phase:** dashboard implementation, live Firebase setup and the permanent Lai administrator account are configured and verified. The website is deployed at https://uts-smart-parcel-locker.vercel.app. Connection to the physical ESP32 remains deferred. No firmware was supplied, so no GPIO, registered RFID UID, board model or current physical parcel state has been assumed.
+The dashboard and ESP32-C6 firmware are included in this repository. Administrators deposit from the dashboard, students check parcel availability on the student page, and the enrolled card is tapped at the physical locker for pickup. The configured production website is https://uts-smart-parcel-locker.vercel.app.
 
-Firebase project: `locker-b67d4`; web app: `WebAppPi`; database: `locker-b67d4-default-rtdb` in Singapore. Live security rules and six locker records are initialized and verified. All 23 live access/backend checks and 14 permanent-administrator desktop/mobile checks passed. Administrator username: **Lai**; use the password configured in Firebase. Supplied web configuration, administrator email mapping and private backend credential remain local. See [Firebase setup and account administration](docs/FIREBASE_SETUP.md). The private source repository is [EVO-UX/uts-smart-parcel-locker](https://github.com/EVO-UX/uts-smart-parcel-locker).
+See [Firebase setup and account administration](docs/FIREBASE_SETUP.md) for cloud configuration. The Firebase Admin credentials and enrolled card configuration are provided locally.
 
 ## Run locally
 
@@ -18,6 +18,8 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. Without Firebase configuration, the site displays six locker slots, unavailable cloud data and disabled hardware controls. This is a setup state, with no demo login, fabricated parcel records or simulated physical completion. Use the Firebase setup guide to connect real data.
+
+For local design review, set `LOCAL_UI_PREVIEW=true` in `dashboard/.env.local` and run the development server. This preview uses an example Law Chee Yew parcel assignment and allows viewing `/admin/lockers`, `/admin/students`, `/admin/history` and `/admin/settings` without signing in. It never grants an authenticated session or writes to Firebase; student editing and physical hardware operations remain disabled. The Open locker form requires a reason and records a clearly identified preview request in `artifacts/local-admin-activity.ndjson`, visible in History after navigating or refreshing. It does not change door state or parcel ownership. This local log endpoint and preview are disabled in production and when a Firebase client API key is configured. Run `npm run test:preview` to check name suggestions, responsive layouts, reason logging and protected API access locally. To view the development preview from a phone on the same Wi-Fi, set `LOCAL_DEV_HOST` to the computer's exact Wi-Fi IP address, run `npm run dev -- --hostname 0.0.0.0` and open that IP address with port 3000.
 
 ```powershell
 npm run typecheck
@@ -59,6 +61,7 @@ The ESP32 will retain responsibility for RFID verification, smooth servo movemen
 ## Setup and handoff
 
 - [Firebase setup](docs/FIREBASE_SETUP.md): configure the cloud, create the administrator and import the confirmed card identity.
+- [ESP32 firmware and setup](firmware/README.md)
 - [Device communication](docs/DEVICE_COMMUNICATION.md): reserved API endpoints, authentication, event contract and ports.
 - [ESP phase handoff](docs/ESP_PHASE_HANDOFF.md): hardware work intentionally left for the later phase.
 - [Deployment](docs/VERCEL_DEPLOYMENT.md): live Vercel settings, verification and CLI redeployment; GitHub automatic deployment connection remains pending.

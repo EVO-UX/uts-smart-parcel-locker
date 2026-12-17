@@ -1,0 +1,7 @@
+#pragma once
+/* Copy to locker_private.h and set the collaborating team's values locally. */
+#define STUDENT_NAME "Demo Student"
+#define STUDENT_ID "15DEMO00001"
+#define STUDENT_UID "02:11:22:33"
+#define STUDENT_UID_BYTES {0x02, 0x11, 0x22, 0x33}
+#define CLOUD_HOST "https://locker.example.invalid"

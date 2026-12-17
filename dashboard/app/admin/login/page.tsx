@@ -7,6 +7,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Header } from '@/components/Header';
 import { useSession } from '@/components/Providers';
 import { firebaseClient } from '@/lib/firebase/client';
@@ -71,6 +72,11 @@ export default function LoginPage() {
           </div>
         </div>
         <form className="panel login-panel" onSubmit={login}>
+          {session.preview && (
+            <div className="preview-note">
+              Local preview is available. <Link href="/admin/lockers">Open admin preview</Link>
+            </div>
+          )}
           <span className="eyebrow">WELCOME BACK</span>
           <h2>Admin login</h2>
           <p className="muted">Sign in to manage your parcel station.</p>

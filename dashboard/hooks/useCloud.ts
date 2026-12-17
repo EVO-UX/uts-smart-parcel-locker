@@ -1,15 +1,18 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { limitToLast, onValue, orderByChild, query, ref } from 'firebase/database';
 import { firebaseClient, firebaseConfigured } from '@/lib/firebase/client';
+import { previewState } from '@/lib/preview';
+const previewData = previewState();
 import {
   emptyState,
   emptyLocker,
   type PublicData,
   type PrivateData,
   type Locker,
+  type Activity,
 } from '@/lib/model';
-export function usePublicData() {
+export function usePublicData(preview = false) {
   const connected = useDatabaseConnection();
   const [data, setData] = useState<PublicData>(emptyState().public);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unconfigured' | 'error'>(
@@ -30,9 +33,10 @@ export function usePublicData() {
     );
   }, []);
   return {
-    data,
-    status:
-      status === 'ready' && connected !== true
+    data: preview ? previewData.public : data,
+    status: preview
+      ? ('ready' as const)
+      : status === 'ready' && connected !== true
         ? connected === false
           ? ('error' as const)
           : ('loading' as const)
@@ -41,10 +45,33 @@ export function usePublicData() {
           : status,
   };
 }
-export function usePrivateData(enabled: boolean) {
+export function usePrivateData(enabled: boolean, preview = false) {
   const connected = useDatabaseConnection();
   const [data, setData] = useState<PrivateData>(emptyState().private);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [previewLogs, setPreviewLogs] = useState<Record<string, Activity>>({});
+  const [previewLogError, setPreviewLogError] = useState(false);
+  const refreshPreviewLogs = useCallback(async () => {
+    if (!preview) return;
+    const response = await fetch('/api/preview/open', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load the local activity log.');
+    setPreviewLogs(await response.json());
+    setPreviewLogError(false);
+  }, [preview]);
+  useEffect(() => {
+    if (!preview) return;
+    const controller = new AbortController();
+    void fetch('/api/preview/open', { cache: 'no-store', signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Activity log unavailable.');
+        return response.json();
+      })
+      .then(setPreviewLogs)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setPreviewLogError(true);
+      });
+    return () => controller.abort();
+  }, [preview]);
   useEffect(() => {
     const c = firebaseClient();
     if (!c || !enabled) return;
@@ -87,9 +114,29 @@ export function usePrivateData(enabled: boolean) {
     })();
   }, [enabled]);
   return {
-    data,
-    status:
-      connected === false
+    refreshPreviewLogs,
+    data: preview
+      ? {
+          ...previewData.private,
+          activityLogs: previewLogs,
+          lockers: {
+            ...previewData.private.lockers,
+            locker_01: {
+              ...previewData.private.lockers.locker_01,
+              ...(Object.values(previewLogs)
+                .filter((x) => ['Manual open (preview)', 'Manual close (preview)'].includes(x.type))
+                .at(-1)?.type === 'Manual open (preview)'
+                ? { operation: 'ADMIN_OPEN', door: 'OPEN_COMMANDED' as const, busy: true }
+                : {}),
+            },
+          },
+        }
+      : data,
+    status: preview
+      ? previewLogError
+        ? ('error' as const)
+        : ('ready' as const)
+      : connected === false
         ? ('error' as const)
         : status === 'ready' && connected !== true
           ? ('loading' as const)

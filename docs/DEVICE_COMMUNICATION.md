@@ -1,6 +1,8 @@
 # Device communication: reserved later-phase interface
 
-**No physical ESP32 connection or firmware change has been made.** These backend endpoints and schemas are ready for firmware integration, but compatibility with the existing controller remains to be verified.
+
+
+See [firmware configuration](../firmware/README.md). An online deposit is dispatched to the ESP. A locally authorized card can collect its assigned parcel offline, and the ESP later submits an event tied to that parcel permit. A legacy card lookup without local authorization uses the cloud reservation path.
 
 ## Ports and ownership
 

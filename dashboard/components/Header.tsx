@@ -6,10 +6,10 @@ export function Header({ admin = false }: { admin?: boolean }) {
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="UTS Smart Parcel Locker home">
           <Image
-            src="/uts-logo.jpg"
-            alt="University of Technology Sarawak"
-            width={112}
-            height={68}
+            src="/parcel-locker-logo.png"
+            alt="UTS Smart Parcel Locker"
+            width={958}
+            height={910}
             priority
             unoptimized
           />
